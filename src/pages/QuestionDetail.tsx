@@ -5,6 +5,7 @@ import useQuestion from "../hooks/useQuestion";
 import useSelectedQuestionId from "../hooks/useSelectedQuestionId";
 import QuestionHeader from "../components/QuestionHeader/QuestionHeader";
 import MarkdownContent from "../components/MarkdownContent/MarkdownContent";
+import AnswerSkeleton from "../components/AnswerSkeleton/AnswerSkeleton";
 import QuestionNav from "../components/QuestionNav/QuestionNav";
 import useQuestionNeighbours from "../hooks/useQuestionNeighbours";
 import styles from "./QuestionDetail.module.css";
@@ -49,7 +50,7 @@ const QuestionDetail = () => {
       />
     );
 
-  return <p>Loading…</p>;
+  return <AnswerSkeleton />;
 };
 
 export default QuestionDetail;

@@ -1,3 +1,15 @@
 .placeholder {
   color: var(--muted);
 }
+
+.nothingLoaded {
+  margin: 0;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 0.9;
+  font-weight: 800;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  color: var(--muted);
+  text-wrap: balance;
+}
