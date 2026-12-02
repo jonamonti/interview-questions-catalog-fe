@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useIsPhone from "../hooks/useIsPhone";
+import useCardPile from "../hooks/useCardPile";
 import useQuestion from "../hooks/useQuestion";
 import PillButton from "../components/PillButton/PillButton";
 import QuestionCard from "../components/QuestionCard/QuestionCard";
@@ -63,6 +64,8 @@ const HomePage = () => {
   // on "Next" at the bottom of one answer would open the next one at the
   // bottom. On a phone the whole page scrolls, not the panel.
   const panelRef = useRef<HTMLElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     panelRef.current?.scrollTo({ top: 0 });
     if (isPhone) window.scrollTo({ top: 0 });
@@ -72,6 +75,14 @@ const HomePage = () => {
     navigate({ pathname: `/questions/${id}`, search });
   };
 
+  const cardCount = questions.data?.questions.length ?? 0;
+  useCardPile(
+    listRef,
+    sidebarRef,
+    isPhone,
+    cardCount,
+    !isAnswerMode && !questions.isPending,
+  );
   const hasFilters =
     filters.tags.length > 0 ||
     filters.difficulty.length > 0 ||
@@ -83,7 +94,7 @@ const HomePage = () => {
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
+      <aside ref={sidebarRef} className={styles.sidebar}>
         <header className={styles.header}>
           <ThemeSwitch />
           <h1 className={styles.title}>
@@ -170,6 +181,7 @@ const HomePage = () => {
                 />
               ) : (
                 <ul
+                  ref={listRef}
                   className={[
                     styles.list,
                     questions.isPlaceholderData && styles.loading,
