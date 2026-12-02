@@ -174,6 +174,15 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 
 - When the filters match nothing, show "No match" in display type, one sentence on how to fix it, and a "Clear filters" pill.
 
+### Playful empty state (INT-47)
+
+- Shown in the answer panel on desktop when no question is selected. Never on a phone (the panel is not shown in list mode).
+- **What falls:** 25 rounded tiles (64px, radius 14px) one after another, every 220ms: the three difficulty emote heads (three times each) and the topic icons (JavaScript, React, PostgreSQL, Node.js, Prisma, Security, API, Networking, some repeated). Tiles are `--tilebg` with the icon in `--acc`; every fourth icon tile is acid with a dark icon. The scene follows the theme.
+- **How it ends:** the tiles pile up at the bottom of the panel under gravity, inside the panel (walls on both sides and a floor). They can be grabbed and thrown with the mouse (Matter.js mouse constraint). The mouse wheel still scrolls the page.
+- **Text:** "Pick a question" stays real text on top of the scene, and the mouse goes through it to the tiles. The canvas is `aria-hidden`; nothing in it is needed to use the app.
+- **Reduced motion:** nothing moves. The pile is settled in one go and drawn once.
+- **Loading and cleanup:** Matter.js (0.20.0) is imported with `import()` the first time the scene shows, so it is its own chunk. The loop, the timer, the resize observer and the engine are stopped when a question is selected.
+
 ### Loading states (INT-25)
 
 Canvas: "C · Loading". Skeletons have the same shapes as the real content, so nothing jumps when data arrives. Never use a spinner.

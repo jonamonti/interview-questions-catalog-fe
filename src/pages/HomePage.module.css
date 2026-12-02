@@ -14,6 +14,7 @@
 }
 
 .sidebar {
+  position: relative;
   overflow-y: auto;
   min-height: 0;
   scrollbar-width: none;
@@ -72,53 +73,9 @@
   list-style: none;
 }
 
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 12px 0 8px;
-  padding: 12px;
-  border-radius: 20px;
-  background: var(--panel);
-}
-
-.filtersRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 0 4px;
-}
-
-.resultLine {
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .loading {
   opacity: 0.6;
   transition: opacity 0.2s ease;
-}
-
-.chipList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chipList .chipSkeleton {
-  height: 36px;
-  border-radius: 999px;
-}
-
-.topicsError {
-  margin: 0;
-  padding: 4px 4px 6px;
-  font-size: 13px;
-  color: var(--muted);
 }
 
 /* Phone, answer screen: "Show less" and the tapped card, above the answer */
@@ -142,4 +99,29 @@
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+.showAll {
+  margin: 0 0 8px;
+}
+
+/* Fade between questions and between the list and an answer (INT-40): opacity
+   only. Fades in over .5s, out over .4s (FADE_OUT_MS in HomePage.tsx). */
+.fadeable {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  &[data-swapping="true"] {
+    opacity: 0;
+    transition-duration: 0.4s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.panelContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }

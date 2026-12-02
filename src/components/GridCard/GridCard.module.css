@@ -1,0 +1,116 @@
+.card {
+  display: block;
+  break-inside: avoid;
+  margin-bottom: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  --lift-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  transition:
+    transform 0.6s var(--lift-ease),
+    box-shadow 0.6s var(--lift-ease);
+}
+
+.ink .tile {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.acid .tile {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+
+.card:where(:not(.ink):not(.acid)) .tile {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.icons {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.topicIcon {
+  transition: transform 0.6s var(--lift-ease);
+}
+
+.acid .topicIcon,
+.acid .difficulty {
+  background: #0a0a0a;
+}
+
+.word {
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.92;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: block;
+  margin: 12px 4px 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.titleText {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.5s var(--lift-ease);
+}
+
+.tags {
+  display: block;
+  margin: 4px 4px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.card:hover .tile,
+.card:focus-visible .tile {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.55);
+}
+
+.card:hover .topicIcon,
+.card:focus-visible .topicIcon {
+  transform: translateY(-2px);
+}
+
+.card:hover .titleText,
+.card:focus-visible .titleText {
+  background-size: 100% 1px;
+  background-position: 0 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .topicIcon,
+  .titleText {
+    transition: none;
+  }
+  .card:hover .tile,
+  .card:focus-visible .tile,
+  .card:hover .topicIcon,
+  .card:focus-visible .topicIcon {
+    transform: none;
+  }
+}

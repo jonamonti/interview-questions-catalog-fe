@@ -1,5 +1,14 @@
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+}
+
+/* On top of the scene, but the mouse goes through to the tiles */
 .placeholder {
+  position: relative;
   color: var(--muted);
+  pointer-events: none;
 }
 
 .nothingLoaded {

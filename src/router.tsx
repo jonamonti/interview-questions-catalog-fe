@@ -1,19 +1,22 @@
 import { createBrowserRouter } from "react-router";
 import App from "./App";
 import HomePage from "./pages/HomePage";
-import QuestionDetail from "./pages/QuestionDetail";
-import QuestionPlaceholder from "./components/QuestionPlaceholder/QuestionPlaceholder";
+import AllQuestionsPage from "./pages/AllQuestionsPage";
+import NoContent from "./components/NoContent/NoContent";
 
+// HomePage shows the question panel itself (it fades between questions), so
+// the two child routes only match the URLs `/` and `/questions/:id`.
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
     children: [
+      { path: "all", element: <AllQuestionsPage /> },
       {
         element: <HomePage />,
         children: [
-          { index: true, element: <QuestionPlaceholder /> },
-          { path: "questions/:id", element: <QuestionDetail /> },
+          { index: true, Component: NoContent },
+          { path: "questions/:id", Component: NoContent },
         ],
       },
     ],
