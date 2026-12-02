@@ -1,0 +1,68 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100dvh;
+  padding: 14px 14px 40px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 6px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(44px, 6vw, 76px);
+  line-height: 0.88;
+  font-weight: 800;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.barRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: background 0.2s ease;
+  &:hover {
+    background: var(--hover);
+  }
+}
+
+.grid {
+  column-width: 300px;
+  column-gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  break-inside: avoid;
+}
+
+.loading {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.grid .tileSkeleton {
+  margin-bottom: 8px;
+  border-radius: 18px;
+  break-inside: avoid;
+}

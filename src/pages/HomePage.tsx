@@ -9,34 +9,21 @@ import styles from "./HomePage.module.css";
 import useSelectedQuestionId from "../hooks/useSelectedQuestionId";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import useQuestionFilters, { NO_FILTERS } from "../hooks/useQuestionFilters";
-import TopicChip from "../components/TopicChip/TopicChip";
-import MatchToggle from "../components/MatchToggle/MatchToggle";
 import NoMatch from "../components/NoMatch/NoMatch";
-import Skeleton from "../components/Skeleton/Skeleton";
 import QuestionCardSkeleton from "../components/QuestionCardSkeleton/QuestionCardSkeleton";
 import InlineError from "../components/InlineError/InlineError";
 import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
-import SearchBox from "../components/SearchBox/SearchBox";
-import DifficultyChip from "../components/DifficultyChip/DifficultyChip";
-import useDifficulties from "../hooks/useDifficulties";
+import FilterPanel from "../components/FilterPanel/FilterPanel";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
 
 const HomePage = () => {
-  const {
-    filters,
-    toggleTag,
-    toggleDifficulty,
-    setMatch,
-    setQuery,
-    clearFilters,
-  } = useQuestionFilters();
+  const { filters, clearFilters } = useQuestionFilters();
   const { search } = useLocation();
   const questions = useQuestions(filters);
   // The header shows the overall count, which doesn't change with the filters.
   // With no filters selected, this is the same query as `questions`.
   const allQuestions = useQuestions(NO_FILTERS);
   const tags = useTags();
-  const difficulties = useDifficulties();
   const selectedId = useSelectedQuestionId();
   const navigate = useNavigate();
 
@@ -59,14 +46,6 @@ const HomePage = () => {
     navigate({ pathname: `/questions/${id}`, search });
   };
 
-  const total = allQuestions.data?.total;
-  const shown = questions.data?.total;
-  const resultLine =
-    total === undefined || shown === undefined
-      ? ""
-      : shown === total
-        ? `${total} questions`
-        : `${shown} of ${total} questions`;
   const hasFilters =
     filters.tags.length > 0 ||
     filters.difficulty.length > 0 ||
@@ -130,56 +109,13 @@ const HomePage = () => {
           </div>
         ) : (
           <>
-            <section className={styles.filters} aria-label="Filters">
-              <SearchBox value={filters.q} onChange={setQuery} />
-              <div className={styles.filtersRow}>
-                <span className={styles.resultLine}>{resultLine}</span>
-                <MatchToggle value={filters.match} onChange={setMatch} />
-              </div>
-              {tags.isError && !tags.data ? (
-                <p className={styles.topicsError}>Topics didn't load.</p>
-              ) : (
-                <ul
-                  className={styles.chipList}
-                  aria-label="Topics"
-                  aria-busy={tags.isPending}
-                >
-                  {tags.isPending
-                    ? [70, 56, 84, 62, 90, 52, 76, 66].map((width, index) => (
-                        <li key={index}>
-                          <Skeleton
-                            style={{ width }}
-                            className={styles.chipSkeleton}
-                          />
-                        </li>
-                      ))
-                    : tags.data?.list.map((tag) => (
-                        <li key={tag.id}>
-                          <TopicChip
-                            label={tag.name}
-                            count={tag.questionCount}
-                            isActive={filters.tags.includes(tag.slug)}
-                            onToggle={() => toggleTag(tag.slug)}
-                          />
-                        </li>
-                      ))}
-                </ul>
-              )}
-              {difficulties.data && (
-                <ul className={styles.chipList} aria-label="Difficulty">
-                  {difficulties.data.list.map((item) => (
-                    <li key={item.difficulty}>
-                      <DifficultyChip
-                        difficulty={item.difficulty}
-                        count={item.questionCount}
-                        isActive={filters.difficulty.includes(item.difficulty)}
-                        onToggle={() => toggleDifficulty(item.difficulty)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <FilterPanel />
+            <PillButton
+              className={styles.showAll}
+              onClick={() => navigate({ pathname: "/all", search })}
+            >
+              Show all questions
+            </PillButton>
             {questions.isError && !questions.data ? (
               <InlineError
                 title="The questions didn't load"
