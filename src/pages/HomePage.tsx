@@ -14,6 +14,7 @@ import QuestionCardSkeleton from "../components/QuestionCardSkeleton/QuestionCar
 import InlineError from "../components/InlineError/InlineError";
 import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import SearchBox from "../components/SearchBox/SearchBox";
+import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
 
 const HomePage = () => {
   const { filters, toggleTag, setMatch, setQuery, clearFilters } =
@@ -56,6 +57,7 @@ const HomePage = () => {
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <header className={styles.header}>
+          <ThemeSwitch />
           <h1 className={styles.title}>
             Questions <br /> I got asked
           </h1>
