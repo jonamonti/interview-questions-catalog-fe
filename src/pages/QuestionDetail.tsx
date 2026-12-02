@@ -5,6 +5,7 @@ import useQuestion from "../hooks/useQuestion";
 import useSelectedQuestionId from "../hooks/useSelectedQuestionId";
 import QuestionHeader from "../components/QuestionHeader/QuestionHeader";
 import MarkdownContent from "../components/MarkdownContent/MarkdownContent";
+import Lead from "../components/Lead/Lead";
 import AnswerSkeleton from "../components/AnswerSkeleton/AnswerSkeleton";
 import QuestionNav from "../components/QuestionNav/QuestionNav";
 import useQuestionNeighbours from "../hooks/useQuestionNeighbours";
@@ -33,7 +34,7 @@ const QuestionDetail = () => {
     return (
       <article className={styles.article}>
         <QuestionHeader question={question.data} />
-        <p className={styles.lead}>{question.data.lead}</p>
+        <Lead markdown={question.data.lead} />
         {question.data.body && (
           <MarkdownContent markdown={question.data.body} />
         )}
