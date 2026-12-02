@@ -71,6 +71,8 @@ export type Match = "all" | "any";
 export type QuestionFilters = {
   tags?: string[];
   match?: Match;
+  // Search text; empty or missing means no search
+  q?: string;
 };
 
 export type ListQuestionsParams = QuestionFilters & {

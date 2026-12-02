@@ -13,9 +13,11 @@ import Skeleton from "../components/Skeleton/Skeleton";
 import QuestionCardSkeleton from "../components/QuestionCardSkeleton/QuestionCardSkeleton";
 import InlineError from "../components/InlineError/InlineError";
 import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
+import SearchBox from "../components/SearchBox/SearchBox";
 
 const HomePage = () => {
-  const { filters, toggleTag, setMatch, clearFilters } = useQuestionFilters();
+  const { filters, toggleTag, setMatch, setQuery, clearFilters } =
+    useQuestionFilters();
   const { search } = useLocation();
   const questions = useQuestions(filters);
   // The header shows the overall count, which doesn't change with the filters.
@@ -44,6 +46,7 @@ const HomePage = () => {
       : shown === total
         ? `${total} questions`
         : `${shown} of ${total} questions`;
+  const hasFilters = filters.tags.length > 0 || filters.q !== "";
   const isEmpty =
     questions.data !== undefined &&
     questions.data.questions.length === 0 &&
@@ -72,6 +75,7 @@ const HomePage = () => {
           )}
         </header>
         <section className={styles.filters} aria-label="Filters">
+          <SearchBox value={filters.q} onChange={setQuery} />
           <div className={styles.filtersRow}>
             <span className={styles.resultLine}>{resultLine}</span>
             <MatchToggle value={filters.match} onChange={setMatch} />
@@ -113,10 +117,15 @@ const HomePage = () => {
             actionLabel="Try again"
             onAction={() => questions.refetch()}
           />
-        ) : isEmpty && filters.tags.length === 0 ? (
+        ) : isEmpty && !hasFilters ? (
           <EmptyCatalog />
         ) : isEmpty ? (
-          <NoMatch match={filters.match} onClear={clearFilters} />
+          <NoMatch
+            match={filters.match}
+            hasTags={filters.tags.length > 0}
+            query={filters.q}
+            onClear={clearFilters}
+          />
         ) : (
           <ul
             className={[

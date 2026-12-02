@@ -19,5 +19,6 @@ export const getQuestions = (
     limit: params.limit,
     tags: joinedTags,
     match: params.match,
+    q: params.q || undefined,
   });
 };
