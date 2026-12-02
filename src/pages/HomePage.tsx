@@ -4,7 +4,8 @@ import useCardPile from "../hooks/useCardPile";
 import useQuestion from "../hooks/useQuestion";
 import PillButton from "../components/PillButton/PillButton";
 import QuestionCard from "../components/QuestionCard/QuestionCard";
-import useQuestions from "../hooks/useQuestions";
+import useQuestions, { PAGE_SIZE } from "../hooks/useQuestions";
+import LoadMore from "../components/LoadMore/LoadMore";
 import useTags from "../hooks/useTags";
 import styles from "./HomePage.module.css";
 import { parseQuestionId } from "../hooks/useSelectedQuestionId";
@@ -76,6 +77,8 @@ const HomePage = () => {
   };
 
   const cardCount = questions.data?.questions.length ?? 0;
+  const loadedCount = cardCount;
+  const remaining = (questions.data?.total ?? 0) - loadedCount;
   useCardPile(
     listRef,
     sidebarRef,
@@ -180,32 +183,55 @@ const HomePage = () => {
                   onClear={clearFilters}
                 />
               ) : (
-                <ul
-                  ref={listRef}
-                  className={[
-                    styles.list,
-                    questions.isPlaceholderData && styles.loading,
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-busy={questions.isPending || questions.isPlaceholderData}
-                >
-                  {questions.isPending
-                    ? Array.from({ length: 6 }, (_, index) => (
-                        <li key={index}>
-                          <QuestionCardSkeleton />
-                        </li>
-                      ))
-                    : questions.data?.questions.map((question) => (
-                        <li key={question.id}>
-                          <QuestionCard
-                            question={question}
-                            isSelected={selectedId === question.id}
-                            onSelect={handleSelect}
-                          />
-                        </li>
-                      ))}
-                </ul>
+                <>
+                  <ul
+                    ref={listRef}
+                    className={[
+                      styles.list,
+                      questions.isPlaceholderData && styles.loading,
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    aria-busy={
+                      questions.isPending || questions.isPlaceholderData
+                    }
+                  >
+                    {questions.isPending
+                      ? Array.from({ length: 6 }, (_, index) => (
+                          <li key={index}>
+                            <QuestionCardSkeleton />
+                          </li>
+                        ))
+                      : questions.data?.questions.map((question) => (
+                          <li key={question.id}>
+                            <QuestionCard
+                              question={question}
+                              isSelected={selectedId === question.id}
+                              onSelect={handleSelect}
+                            />
+                          </li>
+                        ))}
+                    {questions.isFetchingNextPage &&
+                      Array.from(
+                        { length: Math.min(PAGE_SIZE, remaining) },
+                        (_, index) => (
+                          <li key={`more-${index}`}>
+                            <QuestionCardSkeleton />
+                          </li>
+                        ),
+                      )}
+                  </ul>
+                  {questions.data && (
+                    <LoadMore
+                      loaded={loadedCount}
+                      total={questions.data.total}
+                      pageSize={PAGE_SIZE}
+                      isLoading={questions.isFetchingNextPage}
+                      hasFailed={questions.isFetchNextPageError}
+                      onLoadMore={() => questions.fetchNextPage()}
+                    />
+                  )}
+                </>
               )}
             </>
           )}
