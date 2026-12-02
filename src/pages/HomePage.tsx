@@ -9,6 +9,10 @@ import useQuestionFilters, { NO_FILTERS } from "../hooks/useQuestionFilters";
 import TopicChip from "../components/TopicChip/TopicChip";
 import MatchToggle from "../components/MatchToggle/MatchToggle";
 import NoMatch from "../components/NoMatch/NoMatch";
+import Skeleton from "../components/Skeleton/Skeleton";
+import QuestionCardSkeleton from "../components/QuestionCardSkeleton/QuestionCardSkeleton";
+import InlineError from "../components/InlineError/InlineError";
+import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 
 const HomePage = () => {
   const { filters, toggleTag, setMatch, clearFilters } = useQuestionFilters();
@@ -59,6 +63,10 @@ const HomePage = () => {
             </p>
           ) : allQuestions.data === undefined && allQuestions.isError ? (
             <p className={styles.statusLine}>Questions didn't load</p>
+          ) : allQuestions.isPending && allQuestions.failureCount > 0 ? (
+            <p className={styles.statusLine}>
+              Waking up the server, this can take a minute…
+            </p>
           ) : (
             <p className={styles.statusLine}>Loading questions…</p>
           )}
@@ -68,20 +76,46 @@ const HomePage = () => {
             <span className={styles.resultLine}>{resultLine}</span>
             <MatchToggle value={filters.match} onChange={setMatch} />
           </div>
-          <ul className={styles.chipList} aria-label="Topics">
-            {tags.data?.list.map((tag) => (
-              <li key={tag.id}>
-                <TopicChip
-                  label={tag.name}
-                  count={tag.questionCount}
-                  isActive={filters.tags.includes(tag.slug)}
-                  onToggle={() => toggleTag(tag.slug)}
-                />
-              </li>
-            ))}
-          </ul>
+          {tags.isError && !tags.data ? (
+            <p className={styles.topicsError}>Topics didn't load.</p>
+          ) : (
+            <ul
+              className={styles.chipList}
+              aria-label="Topics"
+              aria-busy={tags.isPending}
+            >
+              {tags.isPending
+                ? [70, 56, 84, 62, 90, 52, 76, 66].map((width, index) => (
+                    <li key={index}>
+                      <Skeleton
+                        style={{ width }}
+                        className={styles.chipSkeleton}
+                      />
+                    </li>
+                  ))
+                : tags.data?.list.map((tag) => (
+                    <li key={tag.id}>
+                      <TopicChip
+                        label={tag.name}
+                        count={tag.questionCount}
+                        isActive={filters.tags.includes(tag.slug)}
+                        onToggle={() => toggleTag(tag.slug)}
+                      />
+                    </li>
+                  ))}
+            </ul>
+          )}
         </section>
-        {isEmpty ? (
+        {questions.isError && !questions.data ? (
+          <InlineError
+            title="The questions didn't load"
+            text="The API didn't answer. Check your connection, then try again."
+            actionLabel="Try again"
+            onAction={() => questions.refetch()}
+          />
+        ) : isEmpty && filters.tags.length === 0 ? (
+          <EmptyCatalog />
+        ) : isEmpty ? (
           <NoMatch match={filters.match} onClear={clearFilters} />
         ) : (
           <ul
@@ -91,11 +125,15 @@ const HomePage = () => {
             ]
               .filter(Boolean)
               .join(" ")}
-            aria-busy={questions.isPlaceholderData}
+            aria-busy={questions.isPending || questions.isPlaceholderData}
           >
-            {questions.data &&
-              questions.data.questions.map((question) => {
-                return (
+            {questions.isPending
+              ? Array.from({ length: 6 }, (_, index) => (
+                  <li key={index}>
+                    <QuestionCardSkeleton />
+                  </li>
+                ))
+              : questions.data?.questions.map((question) => (
                   <li key={question.id}>
                     <QuestionCard
                       question={question}
@@ -103,8 +141,7 @@ const HomePage = () => {
                       onSelect={handleSelect}
                     />
                   </li>
-                );
-              })}
+                ))}
           </ul>
         )}
       </aside>

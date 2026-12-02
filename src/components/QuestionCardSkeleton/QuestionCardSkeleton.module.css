@@ -1,0 +1,38 @@
+.card {
+  /* A card is already --card, so its bars use --hover to be visible. */
+  --skeleton-bg: var(--hover);
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.card .tile {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.card .titleBar {
+  width: 70%;
+  height: 12px;
+}
+
+.card .textBar {
+  width: 90%;
+  height: 10px;
+}
+
+.card .textBar:last-child {
+  width: 55%;
+}
