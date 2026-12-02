@@ -1,0 +1,23 @@
+.lead {
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.lead code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--card);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.82em;
+  font-weight: 450;
+  color: var(--ink);
+}
+
+.lead a {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
