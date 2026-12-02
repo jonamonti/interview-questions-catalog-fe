@@ -17,17 +17,26 @@ import QuestionCardSkeleton from "../components/QuestionCardSkeleton/QuestionCar
 import InlineError from "../components/InlineError/InlineError";
 import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import SearchBox from "../components/SearchBox/SearchBox";
+import DifficultyChip from "../components/DifficultyChip/DifficultyChip";
+import useDifficulties from "../hooks/useDifficulties";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
 
 const HomePage = () => {
-  const { filters, toggleTag, setMatch, setQuery, clearFilters } =
-    useQuestionFilters();
+  const {
+    filters,
+    toggleTag,
+    toggleDifficulty,
+    setMatch,
+    setQuery,
+    clearFilters,
+  } = useQuestionFilters();
   const { search } = useLocation();
   const questions = useQuestions(filters);
   // The header shows the overall count, which doesn't change with the filters.
   // With no filters selected, this is the same query as `questions`.
   const allQuestions = useQuestions(NO_FILTERS);
   const tags = useTags();
+  const difficulties = useDifficulties();
   const selectedId = useSelectedQuestionId();
   const navigate = useNavigate();
 
@@ -58,7 +67,10 @@ const HomePage = () => {
       : shown === total
         ? `${total} questions`
         : `${shown} of ${total} questions`;
-  const hasFilters = filters.tags.length > 0 || filters.q !== "";
+  const hasFilters =
+    filters.tags.length > 0 ||
+    filters.difficulty.length > 0 ||
+    filters.q !== "";
   const isEmpty =
     questions.data !== undefined &&
     questions.data.questions.length === 0 &&
@@ -153,6 +165,20 @@ const HomePage = () => {
                       ))}
                 </ul>
               )}
+              {difficulties.data && (
+                <ul className={styles.chipList} aria-label="Difficulty">
+                  {difficulties.data.list.map((item) => (
+                    <li key={item.difficulty}>
+                      <DifficultyChip
+                        difficulty={item.difficulty}
+                        count={item.questionCount}
+                        isActive={filters.difficulty.includes(item.difficulty)}
+                        onToggle={() => toggleDifficulty(item.difficulty)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
             {questions.isError && !questions.data ? (
               <InlineError
@@ -167,6 +193,7 @@ const HomePage = () => {
               <NoMatch
                 match={filters.match}
                 hasTags={filters.tags.length > 0}
+                hasDifficulty={filters.difficulty.length > 0}
                 query={filters.q}
                 onClear={clearFilters}
               />

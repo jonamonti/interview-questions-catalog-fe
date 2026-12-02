@@ -13,6 +13,8 @@ export type Question = {
   id: number;
   title: string;
   answer: string;
+  // Short word or two for the grid tiles; null when the question has none
+  label: string | null;
   // Plain text made from lead, for list cards
   preview: string;
   // Markdown. `lead` is the first paragraph of `answer` and `body` is the rest
@@ -66,11 +68,21 @@ export type ApiErrorBody = {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiErrorBody;
 
+export type DifficultyWithCount = {
+  difficulty: Difficulty;
+  questionCount: number;
+};
+
+export type DifficultyListResponse = {
+  list: DifficultyWithCount[];
+};
+
 export type Match = "all" | "any";
 
 export type QuestionFilters = {
   tags?: string[];
   match?: Match;
+  difficulty?: Difficulty[];
   // Search text; empty or missing means no search
   q?: string;
 };

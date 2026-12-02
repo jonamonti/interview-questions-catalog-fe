@@ -1,18 +1,26 @@
 import { useSearchParams } from "react-router";
-import type { Match, QuestionFilters } from "../api/types";
+import type { Difficulty, Match, QuestionFilters } from "../api/types";
 
 const DEFAULT_MATCH = "any";
+const DIFFICULTY_ORDER: Difficulty[] = ["easy", "medium", "hard"];
 
 // The filters when nothing is selected. Same shape as `filters` below, so both
 // share one query (and one cache entry).
 export const NO_FILTERS: QuestionFilters = {
   tags: [],
   match: DEFAULT_MATCH,
+  difficulty: [],
   q: "",
 };
 
 const parseMatch = (value: string | null): Match =>
   value === "all" || value === "any" ? value : DEFAULT_MATCH;
+
+// Unknown levels in the URL are ignored; the result keeps easy, medium, hard order
+const parseDifficulty = (value: string | null): Difficulty[] => {
+  const wanted = value?.split(",") ?? [];
+  return DIFFICULTY_ORDER.filter((level) => wanted.includes(level));
+};
 
 const toggleInList = (list: string[], item: string): string[] => {
   const next = list.includes(item)
@@ -21,37 +29,58 @@ const toggleInList = (list: string[], item: string): string[] => {
   return next.sort();
 };
 
+type FilterState = {
+  tags: string[];
+  match: Match;
+  difficulty: Difficulty[];
+  q: string;
+};
+
 const useQuestionFilters = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const tags = searchParams.get("tags")?.split(",").filter(Boolean) ?? [];
-  const match = parseMatch(searchParams.get("match"));
-  const q = searchParams.get("q") ?? "";
-
-  const update = (nextTags: string[], nextMatch: Match, nextQ = q) => {
-    const next = new URLSearchParams(searchParams);
-    if (nextQ.trim() !== "") next.set("q", nextQ);
-    else next.delete("q");
-    if (nextTags.length > 0) next.set("tags", nextTags.join(","));
-    else next.delete("tags");
-    if (nextMatch !== DEFAULT_MATCH) next.set("match", nextMatch);
-    else next.delete("match");
-    // Typing in the search box replaces the history entry, so the back button
-    // does not step through every search text
-    setSearchParams(next, { replace: nextQ !== q });
+  const current: FilterState = {
+    tags: searchParams.get("tags")?.split(",").filter(Boolean) ?? [],
+    match: parseMatch(searchParams.get("match")),
+    difficulty: parseDifficulty(searchParams.get("difficulty")),
+    q: searchParams.get("q") ?? "",
   };
 
-  const toggleTag = (slug: string) => update(toggleInList(tags, slug), match);
-  const setMatch = (nextMatch: Match) => update(tags, nextMatch);
-  const setQuery = (nextQ: string) => update(tags, match, nextQ);
-  const clearFilters = () => update([], DEFAULT_MATCH, "");
+  const update = (changes: Partial<FilterState>) => {
+    const next = { ...current, ...changes };
+    const params = new URLSearchParams(searchParams);
+    if (next.tags.length > 0) params.set("tags", next.tags.join(","));
+    else params.delete("tags");
+    if (next.match !== DEFAULT_MATCH) params.set("match", next.match);
+    else params.delete("match");
+    if (next.difficulty.length > 0)
+      params.set("difficulty", next.difficulty.join(","));
+    else params.delete("difficulty");
+    if (next.q.trim() !== "") params.set("q", next.q);
+    else params.delete("q");
+    // Typing in the search box replaces the history entry, so the back button
+    // does not step through every search text
+    setSearchParams(params, { replace: next.q !== current.q });
+  };
+
+  const toggleTag = (slug: string) =>
+    update({ tags: toggleInList(current.tags, slug) });
+  const toggleDifficulty = (level: Difficulty) =>
+    update({
+      difficulty: DIFFICULTY_ORDER.filter((el) =>
+        el === level
+          ? !current.difficulty.includes(el)
+          : current.difficulty.includes(el),
+      ),
+    });
+  const setMatch = (match: Match) => update({ match });
+  const setQuery = (q: string) => update({ q });
+  const clearFilters = () =>
+    update({ tags: [], match: DEFAULT_MATCH, difficulty: [], q: "" });
 
   return {
-    filters: {
-      tags,
-      match,
-      q,
-    },
+    filters: current,
     toggleTag,
+    toggleDifficulty,
     setMatch,
     setQuery,
     clearFilters,
