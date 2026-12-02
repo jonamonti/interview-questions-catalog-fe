@@ -120,3 +120,26 @@
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Phone, answer screen: "Show less" and the tapped card, above the answer */
+.answerBar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  animation: screenIn 0.28s ease both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.answerBar .showLess {
+  align-self: flex-end;
+}
+
+@keyframes screenIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
