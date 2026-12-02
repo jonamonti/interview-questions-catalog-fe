@@ -1,4 +1,7 @@
 import { useEffect, useRef } from "react";
+import useIsPhone from "../hooks/useIsPhone";
+import useQuestion from "../hooks/useQuestion";
+import PillButton from "../components/PillButton/PillButton";
 import QuestionCard from "../components/QuestionCard/QuestionCard";
 import useQuestions from "../hooks/useQuestions";
 import useTags from "../hooks/useTags";
@@ -28,12 +31,20 @@ const HomePage = () => {
   const selectedId = useSelectedQuestionId();
   const navigate = useNavigate();
 
+  // On a phone the list and the answer are two separate screens: the list, and
+  // a question with its answer. On wider screens both show side by side.
+  const isPhone = useIsPhone();
+  const isAnswerMode = isPhone && selectedId !== undefined;
+  const selectedQuestion = useQuestion(isAnswerMode ? selectedId : undefined);
+
   // The panel keeps its scroll position when the route changes, so a click on
   // "Next" at the bottom of one answer would open the next one at the bottom.
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => {
     panelRef.current?.scrollTo({ top: 0 });
-  }, [selectedId]);
+    // On a phone the whole page scrolls, not the panel
+    if (isPhone) window.scrollTo({ top: 0 });
+  }, [selectedId, isPhone]);
 
   const handleSelect = (id: number) => {
     navigate({ pathname: `/questions/${id}`, search });
@@ -76,89 +87,124 @@ const HomePage = () => {
             <p className={styles.statusLine}>Loading questions…</p>
           )}
         </header>
-        <section className={styles.filters} aria-label="Filters">
-          <SearchBox value={filters.q} onChange={setQuery} />
-          <div className={styles.filtersRow}>
-            <span className={styles.resultLine}>{resultLine}</span>
-            <MatchToggle value={filters.match} onChange={setMatch} />
-          </div>
-          {tags.isError && !tags.data ? (
-            <p className={styles.topicsError}>Topics didn't load.</p>
-          ) : (
-            <ul
-              className={styles.chipList}
-              aria-label="Topics"
-              aria-busy={tags.isPending}
+        {isAnswerMode ? (
+          <div className={styles.answerBar}>
+            <PillButton
+              className={styles.showLess}
+              onClick={() => navigate({ pathname: "/", search })}
             >
-              {tags.isPending
-                ? [70, 56, 84, 62, 90, 52, 76, 66].map((width, index) => (
-                    <li key={index}>
-                      <Skeleton
-                        style={{ width }}
-                        className={styles.chipSkeleton}
-                      />
-                    </li>
-                  ))
-                : tags.data?.list.map((tag) => (
-                    <li key={tag.id}>
-                      <TopicChip
-                        label={tag.name}
-                        count={tag.questionCount}
-                        isActive={filters.tags.includes(tag.slug)}
-                        onToggle={() => toggleTag(tag.slug)}
-                      />
-                    </li>
-                  ))}
-            </ul>
-          )}
-        </section>
-        {questions.isError && !questions.data ? (
-          <InlineError
-            title="The questions didn't load"
-            text="The API didn't answer. Check your connection, then try again."
-            actionLabel="Try again"
-            onAction={() => questions.refetch()}
-          />
-        ) : isEmpty && !hasFilters ? (
-          <EmptyCatalog />
-        ) : isEmpty ? (
-          <NoMatch
-            match={filters.match}
-            hasTags={filters.tags.length > 0}
-            query={filters.q}
-            onClear={clearFilters}
-          />
+              Show less
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 15 6-6 6 6" />
+              </svg>
+            </PillButton>
+            {selectedQuestion.data && (
+              <QuestionCard
+                question={selectedQuestion.data}
+                isSelected
+                onSelect={() => undefined}
+              />
+            )}
+          </div>
         ) : (
-          <ul
-            className={[
-              styles.list,
-              questions.isPlaceholderData && styles.loading,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            aria-busy={questions.isPending || questions.isPlaceholderData}
-          >
-            {questions.isPending
-              ? Array.from({ length: 6 }, (_, index) => (
-                  <li key={index}>
-                    <QuestionCardSkeleton />
-                  </li>
-                ))
-              : questions.data?.questions.map((question) => (
-                  <li key={question.id}>
-                    <QuestionCard
-                      question={question}
-                      isSelected={selectedId === question.id}
-                      onSelect={handleSelect}
-                    />
-                  </li>
-                ))}
-          </ul>
+          <>
+            <section className={styles.filters} aria-label="Filters">
+              <SearchBox value={filters.q} onChange={setQuery} />
+              <div className={styles.filtersRow}>
+                <span className={styles.resultLine}>{resultLine}</span>
+                <MatchToggle value={filters.match} onChange={setMatch} />
+              </div>
+              {tags.isError && !tags.data ? (
+                <p className={styles.topicsError}>Topics didn't load.</p>
+              ) : (
+                <ul
+                  className={styles.chipList}
+                  aria-label="Topics"
+                  aria-busy={tags.isPending}
+                >
+                  {tags.isPending
+                    ? [70, 56, 84, 62, 90, 52, 76, 66].map((width, index) => (
+                        <li key={index}>
+                          <Skeleton
+                            style={{ width }}
+                            className={styles.chipSkeleton}
+                          />
+                        </li>
+                      ))
+                    : tags.data?.list.map((tag) => (
+                        <li key={tag.id}>
+                          <TopicChip
+                            label={tag.name}
+                            count={tag.questionCount}
+                            isActive={filters.tags.includes(tag.slug)}
+                            onToggle={() => toggleTag(tag.slug)}
+                          />
+                        </li>
+                      ))}
+                </ul>
+              )}
+            </section>
+            {questions.isError && !questions.data ? (
+              <InlineError
+                title="The questions didn't load"
+                text="The API didn't answer. Check your connection, then try again."
+                actionLabel="Try again"
+                onAction={() => questions.refetch()}
+              />
+            ) : isEmpty && !hasFilters ? (
+              <EmptyCatalog />
+            ) : isEmpty ? (
+              <NoMatch
+                match={filters.match}
+                hasTags={filters.tags.length > 0}
+                query={filters.q}
+                onClear={clearFilters}
+              />
+            ) : (
+              <ul
+                className={[
+                  styles.list,
+                  questions.isPlaceholderData && styles.loading,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-busy={questions.isPending || questions.isPlaceholderData}
+              >
+                {questions.isPending
+                  ? Array.from({ length: 6 }, (_, index) => (
+                      <li key={index}>
+                        <QuestionCardSkeleton />
+                      </li>
+                    ))
+                  : questions.data?.questions.map((question) => (
+                      <li key={question.id}>
+                        <QuestionCard
+                          question={question}
+                          isSelected={selectedId === question.id}
+                          onSelect={handleSelect}
+                        />
+                      </li>
+                    ))}
+              </ul>
+            )}
+          </>
         )}
       </aside>
-      <main ref={panelRef} className={styles.panel} aria-live="polite">
-        <Outlet />
-      </main>
+      {(!isPhone || isAnswerMode) && (
+        <main ref={panelRef} className={styles.panel} aria-live="polite">
+          <Outlet />
+        </main>
+      )}
     </div>
   );
 };
