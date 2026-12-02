@@ -38,7 +38,9 @@ const AllQuestionsPage = () => {
             type="button"
             className={styles.close}
             aria-label="Back to the list"
-            onClick={() => navigate({ pathname: "/", search })}
+            onClick={() =>
+              navigate({ pathname: "/", search }, { viewTransition: true })
+            }
           >
             <svg
               width="18"

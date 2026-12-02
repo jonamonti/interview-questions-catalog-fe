@@ -103,3 +103,24 @@
 .showAll {
   margin: 0 0 8px;
 }
+
+/* Fade between questions and between the list and an answer (INT-40): opacity
+   only. Fades in over .5s, out over .4s (FADE_OUT_MS in HomePage.tsx). */
+.fadeable {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  &[data-swapping="true"] {
+    opacity: 0;
+    transition-duration: 0.4s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.panelContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}

@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import ApiError from "../api/api-error";
 import PanelMessage from "../components/PanelMessage/PanelMessage";
 import useQuestion from "../hooks/useQuestion";
-import useSelectedQuestionId from "../hooks/useSelectedQuestionId";
+import { parseQuestionId } from "../hooks/useSelectedQuestionId";
 import QuestionHeader from "../components/QuestionHeader/QuestionHeader";
 import MarkdownContent from "../components/MarkdownContent/MarkdownContent";
 import Lead from "../components/Lead/Lead";
@@ -11,8 +11,12 @@ import QuestionNav from "../components/QuestionNav/QuestionNav";
 import useQuestionNeighbours from "../hooks/useQuestionNeighbours";
 import styles from "./QuestionDetail.module.css";
 
-const QuestionDetail = () => {
-  const id = useSelectedQuestionId();
+// `rawId` is the id as it is in the URL, so a wrong one shows "doesn't exist".
+// The page decides which question is shown, to fade between them.
+type Props = { rawId: string };
+
+const QuestionDetail = ({ rawId }: Props) => {
+  const id = parseQuestionId(rawId);
   const question = useQuestion(id);
   const navigate = useNavigate();
   const { search } = useLocation();

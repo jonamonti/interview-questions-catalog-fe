@@ -22,6 +22,7 @@ const GridCard = ({ question, index }: Props) => {
   return (
     <Link
       to={{ pathname: `/questions/${question.id}`, search }}
+      viewTransition
       className={[styles.card, styles[variant]].join(" ")}
     >
       <span

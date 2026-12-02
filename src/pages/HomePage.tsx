@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import useIsPhone from "../hooks/useIsPhone";
 import useQuestion from "../hooks/useQuestion";
 import PillButton from "../components/PillButton/PillButton";
@@ -6,8 +6,10 @@ import QuestionCard from "../components/QuestionCard/QuestionCard";
 import useQuestions from "../hooks/useQuestions";
 import useTags from "../hooks/useTags";
 import styles from "./HomePage.module.css";
-import useSelectedQuestionId from "../hooks/useSelectedQuestionId";
-import { Outlet, useLocation, useNavigate } from "react-router";
+import { parseQuestionId } from "../hooks/useSelectedQuestionId";
+import { useLocation, useNavigate, useParams } from "react-router";
+import QuestionDetail from "./QuestionDetail";
+import QuestionPlaceholder from "../components/QuestionPlaceholder/QuestionPlaceholder";
 import useQuestionFilters, { NO_FILTERS } from "../hooks/useQuestionFilters";
 import NoMatch from "../components/NoMatch/NoMatch";
 import QuestionCardSkeleton from "../components/QuestionCardSkeleton/QuestionCardSkeleton";
@@ -15,6 +17,9 @@ import InlineError from "../components/InlineError/InlineError";
 import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import FilterPanel from "../components/FilterPanel/FilterPanel";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
+
+// Matches the CSS transition of `.fadeable` in HomePage.module.css
+const FADE_OUT_MS = 400;
 
 const HomePage = () => {
   const { filters, clearFilters } = useQuestionFilters();
@@ -24,23 +29,44 @@ const HomePage = () => {
   // With no filters selected, this is the same query as `questions`.
   const allQuestions = useQuestions(NO_FILTERS);
   const tags = useTags();
-  const selectedId = useSelectedQuestionId();
+  const { id: rawId } = useParams();
+  const selectedId = parseQuestionId(rawId);
   const navigate = useNavigate();
+
+  // What is on screen follows the URL after a fade: when the question in the
+  // URL changes, the old content fades out (0.4s), then `shownRaw` catches up,
+  // the content swaps, scrolls to the top and fades in (0.5s). The card
+  // highlight uses the URL, so it changes at once. Clicking fast just restarts
+  // the wait, so two answers are never on screen at the same time.
+  const [shownRaw, setShownRaw] = useState(rawId);
+  const isSwapping = shownRaw !== rawId;
+  useEffect(() => {
+    if (shownRaw === rawId) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timer = setTimeout(
+      () => setShownRaw(rawId),
+      reduceMotion ? 0 : FADE_OUT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [rawId, shownRaw]);
 
   // On a phone the list and the answer are two separate screens: the list, and
   // a question with its answer. On wider screens both show side by side.
   const isPhone = useIsPhone();
-  const isAnswerMode = isPhone && selectedId !== undefined;
-  const selectedQuestion = useQuestion(isAnswerMode ? selectedId : undefined);
+  const shownId = parseQuestionId(shownRaw);
+  const isAnswerMode = isPhone && shownRaw !== undefined;
+  const selectedQuestion = useQuestion(isAnswerMode ? shownId : undefined);
 
-  // The panel keeps its scroll position when the route changes, so a click on
-  // "Next" at the bottom of one answer would open the next one at the bottom.
+  // The panel keeps its scroll position when the content changes, so a click
+  // on "Next" at the bottom of one answer would open the next one at the
+  // bottom. On a phone the whole page scrolls, not the panel.
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => {
     panelRef.current?.scrollTo({ top: 0 });
-    // On a phone the whole page scrolls, not the panel
     if (isPhone) window.scrollTo({ top: 0 });
-  }, [selectedId, isPhone]);
+  }, [shownRaw, isPhone]);
 
   const handleSelect = (id: number) => {
     navigate({ pathname: `/questions/${id}`, search });
@@ -78,94 +104,113 @@ const HomePage = () => {
             <p className={styles.statusLine}>Loading questions…</p>
           )}
         </header>
-        {isAnswerMode ? (
-          <div className={styles.answerBar}>
-            <PillButton
-              className={styles.showLess}
-              onClick={() => navigate({ pathname: "/", search })}
-            >
-              Show less
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+        <div
+          className={styles.fadeable}
+          data-swapping={isSwapping && isPhone ? "true" : undefined}
+        >
+          {isAnswerMode ? (
+            <div className={styles.answerBar}>
+              <PillButton
+                className={styles.showLess}
+                onClick={() => navigate({ pathname: "/", search })}
               >
-                <path d="m6 15 6-6 6 6" />
-              </svg>
-            </PillButton>
-            {selectedQuestion.data && (
-              <QuestionCard
-                question={selectedQuestion.data}
-                isSelected
-                onSelect={() => undefined}
-              />
-            )}
-          </div>
-        ) : (
-          <>
-            <FilterPanel />
-            <PillButton
-              className={styles.showAll}
-              onClick={() => navigate({ pathname: "/all", search })}
-            >
-              Show all questions
-            </PillButton>
-            {questions.isError && !questions.data ? (
-              <InlineError
-                title="The questions didn't load"
-                text="The API didn't answer. Check your connection, then try again."
-                actionLabel="Try again"
-                onAction={() => questions.refetch()}
-              />
-            ) : isEmpty && !hasFilters ? (
-              <EmptyCatalog />
-            ) : isEmpty ? (
-              <NoMatch
-                match={filters.match}
-                hasTags={filters.tags.length > 0}
-                hasDifficulty={filters.difficulty.length > 0}
-                query={filters.q}
-                onClear={clearFilters}
-              />
-            ) : (
-              <ul
-                className={[
-                  styles.list,
-                  questions.isPlaceholderData && styles.loading,
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                aria-busy={questions.isPending || questions.isPlaceholderData}
+                Show less
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 15 6-6 6 6" />
+                </svg>
+              </PillButton>
+              {selectedQuestion.data && (
+                <QuestionCard
+                  question={selectedQuestion.data}
+                  isSelected
+                  onSelect={() => undefined}
+                />
+              )}
+            </div>
+          ) : (
+            <>
+              <FilterPanel />
+              <PillButton
+                className={styles.showAll}
+                onClick={() =>
+                  navigate(
+                    { pathname: "/all", search },
+                    { viewTransition: true },
+                  )
+                }
               >
-                {questions.isPending
-                  ? Array.from({ length: 6 }, (_, index) => (
-                      <li key={index}>
-                        <QuestionCardSkeleton />
-                      </li>
-                    ))
-                  : questions.data?.questions.map((question) => (
-                      <li key={question.id}>
-                        <QuestionCard
-                          question={question}
-                          isSelected={selectedId === question.id}
-                          onSelect={handleSelect}
-                        />
-                      </li>
-                    ))}
-              </ul>
-            )}
-          </>
-        )}
+                Show all questions
+              </PillButton>
+              {questions.isError && !questions.data ? (
+                <InlineError
+                  title="The questions didn't load"
+                  text="The API didn't answer. Check your connection, then try again."
+                  actionLabel="Try again"
+                  onAction={() => questions.refetch()}
+                />
+              ) : isEmpty && !hasFilters ? (
+                <EmptyCatalog />
+              ) : isEmpty ? (
+                <NoMatch
+                  match={filters.match}
+                  hasTags={filters.tags.length > 0}
+                  hasDifficulty={filters.difficulty.length > 0}
+                  query={filters.q}
+                  onClear={clearFilters}
+                />
+              ) : (
+                <ul
+                  className={[
+                    styles.list,
+                    questions.isPlaceholderData && styles.loading,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  aria-busy={questions.isPending || questions.isPlaceholderData}
+                >
+                  {questions.isPending
+                    ? Array.from({ length: 6 }, (_, index) => (
+                        <li key={index}>
+                          <QuestionCardSkeleton />
+                        </li>
+                      ))
+                    : questions.data?.questions.map((question) => (
+                        <li key={question.id}>
+                          <QuestionCard
+                            question={question}
+                            isSelected={selectedId === question.id}
+                            onSelect={handleSelect}
+                          />
+                        </li>
+                      ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
       </aside>
       {(!isPhone || isAnswerMode) && (
         <main ref={panelRef} className={styles.panel} aria-live="polite">
-          <Outlet />
+          <div
+            className={[styles.panelContent, styles.fadeable].join(" ")}
+            data-swapping={isSwapping ? "true" : undefined}
+          >
+            {shownRaw === undefined ? (
+              <QuestionPlaceholder />
+            ) : (
+              <QuestionDetail rawId={shownRaw} />
+            )}
+          </div>
         </main>
       )}
     </div>
