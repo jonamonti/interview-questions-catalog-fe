@@ -15,7 +15,10 @@ const QuestionPlaceholder = () => {
     <div className={styles.stage}>
       {/* Decoration only; nothing here is needed to use the app */}
       <PlayScene />
-      <div className={styles.placeholder}>Pick a question</div>
+      <div className={styles.placeholder}>
+        <span aria-hidden="true">← </span>Pick a question from the list on the
+        left
+      </div>
     </div>
   );
 };
