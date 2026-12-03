@@ -1,0 +1,6 @@
+# Where to report a security problem (RFC 9116).
+# Renew Expires every year: the same date is in the backend (src/security-txt.ts).
+Contact: https://github.com/jonamonti/interview-questions-catalog-fe/security/advisories/new
+Expires: 2027-12-03T00:00:00.000Z
+Preferred-Languages: en, es, pt
+Policy: https://github.com/jonamonti/interview-questions-catalog-fe/blob/main/SECURITY.md
