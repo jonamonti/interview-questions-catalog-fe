@@ -7,7 +7,7 @@
 
 .language {
   align-self: flex-start;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 999px;
