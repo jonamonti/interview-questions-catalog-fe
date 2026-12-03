@@ -50,6 +50,12 @@
 }
 
 .word {
+  /* Centred both ways in the space under the two small tiles */
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 800;
   font-stretch: 62%;
@@ -112,5 +118,23 @@
   .card:hover .topicIcon,
   .card:focus-visible .topicIcon {
     transform: none;
+  }
+}
+
+/* A tile that arrives with "Load more" fades in and settles a little */
+.enter {
+  animation: tileIn 0.45s ease both;
+}
+
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
   }
 }

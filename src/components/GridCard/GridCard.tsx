@@ -2,18 +2,20 @@ import { Link, useLocation } from "react-router";
 import type { Question } from "../../api/types";
 import DifficultyEmote from "../DifficultyEmote/DifficultyEmote";
 import TopicIcon from "../TopicIcon/TopicIcon";
+import { tileMinHeight } from "./grid-layout";
 import styles from "./GridCard.module.css";
 
 type Props = {
   question: Question;
   // Position in the grid: sets the tile colour and height, in rotation
   index: number;
+  // Tiles added by "Load more" fade in; the first ones just appear
+  animate?: boolean;
 };
 
 const variants = ["ink", "acid", "card"] as const;
-const heights = [150, 196, 168, 214, 180];
 
-const GridCard = ({ question, index }: Props) => {
+const GridCard = ({ question, index, animate = false }: Props) => {
   const { search } = useLocation();
   const variant = variants[index % variants.length];
   // The label is optional; without it, the first topic names the tile
@@ -23,12 +25,11 @@ const GridCard = ({ question, index }: Props) => {
     <Link
       to={{ pathname: `/questions/${question.id}`, search }}
       viewTransition
-      className={[styles.card, styles[variant]].join(" ")}
+      className={[styles.card, styles[variant], animate && styles.enter]
+        .filter(Boolean)
+        .join(" ")}
     >
-      <span
-        className={styles.tile}
-        style={{ minHeight: heights[index % heights.length] }}
-      >
+      <span className={styles.tile} style={{ minHeight: tileMinHeight(index) }}>
         <span className={styles.icons}>
           <TopicIcon tags={question.tags} className={styles.topicIcon} />
           <DifficultyEmote
