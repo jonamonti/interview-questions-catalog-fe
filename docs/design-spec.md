@@ -73,8 +73,12 @@ Code highlighting:
 
 ## 3. Typography
 
-Load from Google Fonts: **Archivo** with the width axis, and **JetBrains Mono** for code only.
-`family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500`
+The fonts are **self-hosted** (INT-53), so no visitor address goes to a third party and the Content Security Policy needs no font origin:
+
+- **Archivo**, variable, with the width axis (62% to 125%) and weights 100 to 900: `@fontsource-variable/archivo/wdth.css`.
+- **JetBrains Mono**, variable, weights 100 to 800, for code only: `@fontsource-variable/jetbrains-mono/wght.css`.
+
+Both are imported in `src/main.tsx`. In CSS the packages call them **Archivo Variable** and **JetBrains Mono Variable**. The names live only in `--font-sans` and `--font-mono` in `src/styles/tokens.css`; every other rule uses the variables.
 
 | Role                                           | Size / line height                | Weight | Other                                                |
 | ---------------------------------------------- | --------------------------------- | ------ | ---------------------------------------------------- |
