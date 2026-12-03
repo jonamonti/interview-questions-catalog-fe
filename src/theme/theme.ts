@@ -1,7 +1,9 @@
 export type Theme = "dark" | "light";
 
-// Must stay in sync with the inline script in index.html, which sets the theme
-// before React loads so the page never flashes the wrong one.
+// Must stay in sync with public/theme-init.js, a plain script that index.html
+// loads in the head: it sets the theme before React loads, so the page never
+// flashes the wrong one. (It is a file and not inline code so the Content
+// Security Policy can forbid inline scripts.)
 export const THEME_STORAGE_KEY = "theme";
 
 const isTheme = (value: unknown): value is Theme =>
