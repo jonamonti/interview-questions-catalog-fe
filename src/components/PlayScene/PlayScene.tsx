@@ -86,7 +86,7 @@ const PlayScene = () => {
     import("matter-js").then((module) => {
       if (disposed) return;
       const Matter = module.default;
-      const { Engine, Bodies, Composite, Mouse, MouseConstraint, Body } =
+      const { Engine, Bodies, Composite, Mouse, MouseConstraint, Body, Query } =
         Matter;
 
       const engine: Engine = Matter.Engine.create({ gravity: { y: 1 } });
@@ -263,6 +263,11 @@ const PlayScene = () => {
         last = now;
         Engine.update(engine, delta);
         draw();
+        // An open hand over a tile and a closed one while dragging, so it is
+        // clear the tiles are toys to move and not buttons
+        const overTile =
+          Query.point(Array.from(tiles.keys()), mouse.position).length > 0;
+        canvas.style.cursor = grab.body ? "grabbing" : overTile ? "grab" : "";
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);

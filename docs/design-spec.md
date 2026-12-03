@@ -179,7 +179,7 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 - Shown in the answer panel on desktop when no question is selected. Never on a phone (the panel is not shown in list mode).
 - **What falls:** 75 rounded tiles (64px, radius 14px) in random order, one every 90ms: the three difficulty emote heads (three times each) and the topic icons (JavaScript, React, PostgreSQL, Node.js, Prisma, Security, API, Networking, some repeated). Tiles are `--tilebg` with the icon in `--acc`; every fourth icon tile is acid with a dark icon. The scene follows the theme.
 - **How it ends:** the tiles pile up at the bottom of the panel under gravity, inside the panel (walls on both sides and a floor). They can be grabbed and thrown with the mouse (Matter.js mouse constraint). The mouse wheel still scrolls the page.
-- **Text:** "Pick a question" stays real text on top of the scene, and the mouse goes through it to the tiles. The canvas is `aria-hidden`; nothing in it is needed to use the app.
+- **Text:** "← Pick a question from the list on the left" stays real text on top of the scene (the arrow is decoration), and the mouse goes through it to the tiles. The cursor is an open hand over a tile and a closed one while dragging, so the tiles read as toys and not as buttons. The canvas is `aria-hidden`; nothing in it is needed to use the app.
 - **Reduced motion:** nothing moves. The pile is settled in one go and drawn once.
 - **Loading and cleanup:** Matter.js (0.20.0) is imported with `import()` the first time the scene shows, so it is its own chunk. The loop, the timer, the resize observer and the engine are stopped when a question is selected.
 
