@@ -115,28 +115,6 @@
   color: var(--ink);
 }
 
-.markdown table {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.markdown th,
-.markdown td {
-  padding: 8px 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--card);
-  color: var(--soft);
-  overflow-wrap: anywhere;
-}
-
-.markdown th {
-  font-weight: 650;
-  color: var(--ink);
-}
-
 .markdown h1,
 .markdown h2,
 .markdown h3,
