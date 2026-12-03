@@ -4,10 +4,14 @@
   min-height: 320px;
 }
 
-/* On top of the scene, but the mouse goes through to the tiles */
+/* On top of the scene, and the mouse goes through it to the tiles. It looks
+   like selected text: the same highlight the browser draws for a text
+   selection (acid background, dark text), straight around the words. */
 .placeholder {
   position: relative;
-  color: var(--muted);
+  width: fit-content;
+  background: var(--acc);
+  color: var(--on-acc);
   pointer-events: none;
 }
 
