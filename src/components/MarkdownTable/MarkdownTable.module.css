@@ -1,0 +1,55 @@
+.scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--hover);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+
+/* The table is as wide as its columns need (a column is at most 240px and at
+   least 120px), so a narrow screen scrolls instead of breaking words. */
+.scroll table {
+  width: max-content;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* On a wide screen the table may shrink to the width of the answer (words wrap
+   between words, never inside them). On a phone it keeps its width and scrolls. */
+@media (min-width: 901px) {
+  .scroll table {
+    max-width: 100%;
+  }
+}
+
+.scroll th,
+.scroll td {
+  min-width: 120px;
+  max-width: 240px;
+  padding: 8px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--card);
+  color: var(--soft);
+  /* Only a single very long word is broken */
+  overflow-wrap: break-word;
+}
+
+.scroll th {
+  font-weight: 650;
+  color: var(--ink);
+}
