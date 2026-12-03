@@ -21,9 +21,10 @@ The app runs at `http://localhost:5173`.
 
 ## Environment variables
 
-| Variable       | Default                 | Description                                     |
-| -------------- | ----------------------- | ----------------------------------------------- |
-| `VITE_API_URL` | `http://localhost:3000` | Base URL of the backend API (no trailing slash) |
+| Variable        | Default                                                         | Description                                                                                     |
+| --------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`  | `http://localhost:3000`                                         | Base URL of the backend API (no trailing slash)                                                 |
+| `VITE_SITE_URL` | `https://interview-questions-catalog.jonathanmonti.workers.dev` | Optional. The address the site is shared at, used in the share-preview tags (no trailing slash) |
 
 Vite only exposes variables that start with `VITE_` to the browser, and they end
 up in the public bundle. Never put secrets in them. The app only reads data, so
@@ -93,3 +94,13 @@ Styling is plain CSS plus CSS Modules, following `docs/design-spec.md`.
   themed selection and caret, and the `prefers-reduced-motion` rule.
 - **`*.module.css`:** styles for one component, next to its `.tsx`. Class names
   are scoped to the component.
+
+## Share preview and icons
+
+`index.html` has the Open Graph and Twitter tags that make a shared link show a
+card (title, description and the image `public/og-image.png`, 1200x630). All the
+pages of the site share this one preview. The tags need the full address of the
+site, which comes from `VITE_SITE_URL` at build time (see `vite.config.ts`), so
+changing the domain is one build variable (INT-59). The tab icon is
+`public/favicon.svg` (with a 32px PNG fallback), and `public/apple-touch-icon.png`
+is the 180px icon for a phone's home screen.

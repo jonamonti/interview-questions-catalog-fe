@@ -1,7 +1,26 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+
+// The address the site is shared at. The share-preview tags in index.html need
+// the full address of the site and of the preview image, so it is filled in
+// here, at build time. Change it with the VITE_SITE_URL build variable, e.g.
+// when the site gets a custom domain (INT-59).
+const DEFAULT_SITE_URL =
+  "https://interview-questions-catalog.jonathanmonti.workers.dev";
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const siteUrl = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
+
+  return {
+    plugins: [
+      react(),
+      {
+        name: "site-url-in-html",
+        transformIndexHtml: (html: string) =>
+          html.replaceAll("%SITE_URL%", siteUrl),
+      },
+    ],
+  };
 });
