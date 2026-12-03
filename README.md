@@ -104,3 +104,9 @@ site, which comes from `VITE_SITE_URL` at build time (see `vite.config.ts`), so
 changing the domain is one build variable (INT-59). The tab icon is
 `public/favicon.svg` (with a 32px PNG fallback), and `public/apple-touch-icon.png`
 is the 180px icon for a phone's home screen.
+
+## Security
+
+Found a security problem? See [`SECURITY.md`](SECURITY.md) for how to report it
+privately. The same contact is served at `/.well-known/security.txt`
+(`public/.well-known/security.txt`); renew its `Expires` date every year.
