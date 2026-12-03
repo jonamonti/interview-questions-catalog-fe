@@ -5,3 +5,4 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' %API_ORIGIN%; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
