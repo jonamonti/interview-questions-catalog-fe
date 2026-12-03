@@ -26,14 +26,14 @@ const ICON_SLUGS = [
   "security",
   "api",
   "networking",
+  "docker",
+  "mongodb",
+  "npm",
+  "jwt",
+  "linter",
+  "oop",
+  "architecture",
   "javascript",
-  "node",
-  "react",
-  "sql",
-  "security",
-  "api",
-  "prisma",
-  "networking",
 ];
 
 type Content =
