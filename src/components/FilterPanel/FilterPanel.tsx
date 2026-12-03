@@ -41,7 +41,7 @@ const FilterPanel = () => {
         <p className={styles.topicsError}>Topics didn't load.</p>
       ) : (
         <ul
-          className={styles.chipList}
+          className={styles.topicList}
           aria-label="Topics"
           aria-busy={tags.isPending}
         >

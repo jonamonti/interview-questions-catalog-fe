@@ -24,7 +24,6 @@ const clearPile = (card: HTMLElement) => {
   card.style.filter = "";
   card.style.visibility = "";
   card.style.pointerEvents = "";
-  card.style.zIndex = "";
   for (const child of Array.from(card.firstElementChild?.children ?? [])) {
     (child as HTMLElement).style.opacity = "";
   }
@@ -55,6 +54,11 @@ const useCardPile = (
 
       Array.from(list.children).forEach((item, index) => {
         const card = item as HTMLElement;
+        // Earlier cards are always above later ones, including the cards that
+        // are not in the pile. A card with no z-index would be painted under
+        // the transformed ones, and a new card would cover the one in front.
+        card.style.position = "relative";
+        card.style.zIndex = String(200 - index);
         const top = untransformedTop(card) - origin - scrollTop;
         const height = card.offsetHeight;
         const limit = edge - height - BOTTOM_GAP;
@@ -69,7 +73,6 @@ const useCardPile = (
         card.style.transformOrigin = "50% 100%";
         card.style.transform = `translateY(${limit - top + layer * LAYER_GAP}px) scale(${1 - layer * 0.05})`;
         card.style.filter = `brightness(${1 - layer * 0.1})`;
-        card.style.zIndex = String(200 - index);
         card.style.visibility = depth > 4 ? "hidden" : "";
         card.style.pointerEvents = depth > 0.5 ? "none" : "";
         // Only the edge of a deep layer shows: its content is hidden, but the
@@ -102,9 +105,12 @@ const useCardPile = (
       target.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
-      Array.from(list.children).forEach((item) =>
-        clearPile(item as HTMLElement),
-      );
+      Array.from(list.children).forEach((item) => {
+        const card = item as HTMLElement;
+        clearPile(card);
+        card.style.position = "";
+        card.style.zIndex = "";
+      });
     };
   }, [listRef, scrollerRef, isPhone, cardCount, isEnabled]);
 };

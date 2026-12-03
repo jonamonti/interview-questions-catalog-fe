@@ -41,3 +41,38 @@
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Topics: at most three rows high, scrolling sideways, so the cards below
+   stay in view however many topics there are. */
+.topicList {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-columns: max-content;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 10px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--hover);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
+}
+
+.topicList .chipSkeleton {
+  height: 36px;
+  border-radius: 999px;
+}
