@@ -45,7 +45,18 @@
 .header {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 16px;
+  text-align: center;
+}
+
+/* "Show all questions" on the left, the theme switch on the right */
+.topRow {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .title {
@@ -99,10 +110,6 @@
     opacity: 0;
     transform: translateY(6px);
   }
-}
-
-.showAll {
-  margin: 0 0 8px;
 }
 
 /* Fade between questions and between the list and an answer (INT-40): opacity

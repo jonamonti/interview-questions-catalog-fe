@@ -99,7 +99,16 @@ const HomePage = () => {
     <div className={styles.shell}>
       <aside ref={sidebarRef} className={styles.sidebar}>
         <header className={styles.header}>
-          <ThemeSwitch />
+          <div className={styles.topRow}>
+            <PillButton
+              onClick={() =>
+                navigate({ pathname: "/all", search }, { viewTransition: true })
+              }
+            >
+              Show all questions
+            </PillButton>
+            <ThemeSwitch />
+          </div>
           <h1 className={styles.title}>
             Questions <br /> I got asked
           </h1>
@@ -154,17 +163,6 @@ const HomePage = () => {
           ) : (
             <>
               <FilterPanel />
-              <PillButton
-                className={styles.showAll}
-                onClick={() =>
-                  navigate(
-                    { pathname: "/all", search },
-                    { viewTransition: true },
-                  )
-                }
-              >
-                Show all questions
-              </PillButton>
               {questions.isError && !questions.data ? (
                 <InlineError
                   title="The questions didn't load"

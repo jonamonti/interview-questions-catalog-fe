@@ -1,6 +1,13 @@
 .article {
   display: flex;
   flex-direction: column;
-  max-width: 72ch;
   gap: 30px;
+  /* Room after the previous / next buttons */
+  padding-bottom: 56px;
+}
+
+/* The text keeps a comfortable line length; the previous / next buttons use
+   the whole width of the panel, so they spread out as the screen grows. */
+.article > :not(nav) {
+  max-width: 72ch;
 }
