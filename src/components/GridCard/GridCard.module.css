@@ -120,3 +120,21 @@
     transform: none;
   }
 }
+
+/* A tile that arrives with "Load more" fades in and settles a little */
+.enter {
+  animation: tileIn 0.45s ease both;
+}
+
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}

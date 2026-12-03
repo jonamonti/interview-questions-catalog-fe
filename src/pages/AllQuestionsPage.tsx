@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import useQuestions, { GRID_PAGE_SIZE } from "../hooks/useQuestions";
 import useQuestionFilters from "../hooks/useQuestionFilters";
@@ -9,6 +10,11 @@ import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import InlineError from "../components/InlineError/InlineError";
 import Skeleton from "../components/Skeleton/Skeleton";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
+import {
+  columnCountFor,
+  skeletonHeight,
+  splitIntoColumns,
+} from "../components/GridCard/grid-layout";
 import styles from "./AllQuestionsPage.module.css";
 
 const AllQuestionsPage = () => {
@@ -19,6 +25,34 @@ const AllQuestionsPage = () => {
 
   const list = questions.data?.questions ?? [];
   const total = questions.data?.total ?? 0;
+
+  // How many columns fit, from the width of the grid
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [columnCount, setColumnCount] = useState(() =>
+    columnCountFor(window.innerWidth - 28),
+  );
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const observer = new ResizeObserver(() =>
+      setColumnCount(columnCountFor(grid.clientWidth)),
+    );
+    observer.observe(grid);
+    setColumnCount(columnCountFor(grid.clientWidth));
+    return () => observer.disconnect();
+  }, [questions.isPending]);
+
+  // Tiles, then skeletons where the next ones will go: first the 6 of the
+  // first load, then the ones being loaded by "Load more"
+  const skeletonCount = questions.isPending
+    ? 6
+    : questions.isFetchingNextPage
+      ? Math.min(GRID_PAGE_SIZE, total - list.length)
+      : 0;
+  const columns = useMemo(
+    () => splitIntoColumns(list.length + skeletonCount, columnCount),
+    [list.length, skeletonCount, columnCount],
+  );
   const hasFilters =
     filters.tags.length > 0 ||
     filters.difficulty.length > 0 ||
@@ -77,30 +111,43 @@ const AllQuestionsPage = () => {
         />
       ) : (
         <>
-          <ul
+          <div
+            ref={gridRef}
             className={[
               styles.grid,
               questions.isPlaceholderData && styles.loading,
             ]
               .filter(Boolean)
               .join(" ")}
-            aria-busy={questions.isPending || questions.isPlaceholderData}
+            aria-busy={
+              questions.isPending ||
+              questions.isPlaceholderData ||
+              questions.isFetchingNextPage
+            }
           >
-            {questions.isPending
-              ? [130, 300, 190, 360, 150, 250].map((height, index) => (
-                  <li key={index}>
-                    <Skeleton
-                      className={styles.tileSkeleton}
-                      style={{ height }}
-                    />
-                  </li>
-                ))
-              : list.map((question, index) => (
-                  <li key={question.id} className={styles.item}>
-                    <GridCard question={question} index={index} />
-                  </li>
-                ))}
-          </ul>
+            {columns.map((indexes, column) => (
+              <ul key={column} className={styles.column}>
+                {indexes.map((index) =>
+                  index < list.length ? (
+                    <li key={list[index].id}>
+                      <GridCard
+                        question={list[index]}
+                        index={index}
+                        animate={index >= GRID_PAGE_SIZE}
+                      />
+                    </li>
+                  ) : (
+                    <li key={`skeleton-${index}`}>
+                      <Skeleton
+                        className={styles.tileSkeleton}
+                        style={{ height: skeletonHeight(index) }}
+                      />
+                    </li>
+                  ),
+                )}
+              </ul>
+            ))}
+          </div>
           {questions.data && (
             <LoadMore
               loaded={list.length}
