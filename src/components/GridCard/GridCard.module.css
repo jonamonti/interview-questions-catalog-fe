@@ -50,6 +50,12 @@
 }
 
 .word {
+  /* Centred both ways in the space under the two small tiles */
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   font-size: clamp(30px, 3vw, 42px);
   font-weight: 800;
   font-stretch: 62%;
