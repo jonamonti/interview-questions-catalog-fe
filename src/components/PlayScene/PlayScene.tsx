@@ -14,7 +14,9 @@ import styles from "./PlayScene.module.css";
 
 const TILE_SIZE = 64;
 const TILE_RADIUS = 14;
-const SPAWN_EVERY_MS = 220;
+const SPAWN_EVERY_MS = 90;
+// The whole set of tiles is repeated this many times
+const REPEATS = 3;
 const ICON_SLUGS = [
   "javascript",
   "react",
@@ -60,7 +62,7 @@ const PlayScene = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     const emotes = [easyHead, mediumHead, hardHead].map(loadImage);
-    const contents: Content[] = [
+    const oneSet: Content[] = [
       ...emotes.map((image): Content => ({ kind: "emote", image })),
       ...emotes.map((image): Content => ({ kind: "emote", image })),
       ...emotes.map((image): Content => ({ kind: "emote", image })),
@@ -70,6 +72,10 @@ const PlayScene = () => {
         accent: index % 4 === 3,
       })),
     ];
+    // Shuffled once, so the repeats do not fall in a visible order
+    const contents: Content[] = Array.from({ length: REPEATS }, () => oneSet)
+      .flat()
+      .sort(() => Math.random() - 0.5);
 
     let disposed = false;
     let frame = 0;
@@ -217,7 +223,7 @@ const PlayScene = () => {
         contents.forEach((content, index) =>
           addTile(content, height * 0.3 - index * 20),
         );
-        for (let step = 0; step < 400; step += 1) Engine.update(engine, 16);
+        for (let step = 0; step < 900; step += 1) Engine.update(engine, 16);
         draw();
         teardown = () => Composite.clear(engine.world, false);
         return;

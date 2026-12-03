@@ -33,7 +33,7 @@ The sample questions on the canvas are placeholders; the real ones come from the
 - A full-width grid with a masonry layout made with CSS columns: `column-width: 300px; column-gap: 8px`.
 - The top bar holds the search ("I was asked about…"), the topic chips, a result count, the theme switch and a round close button (44px).
 - Clicking a grid card goes back to the list view and selects that question. On a phone it opens that question in answer mode.
-- Loads 8 at a time, with the same "Load more" button centred under the grid (max 420px wide).
+- Loads 16 at a time (the list loads 8), with the same "Load more" button centred under the grid (max 420px wide).
 - In React these are two routes, for example `/` and `/all`. Search, filters and theme are shared state between them.
 
 ---
@@ -168,7 +168,7 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 - A `<button>` holding a tile (radius 18px, padding `16px 18px 18px`), with the icon tile at the top left, the difficulty emote tile at the top right (the same 42px tile as on the cards) and the big word at the bottom. On acid tiles both small tiles turn `#0a0a0a`.
 - Under it sit the full question (16/650) and its tags (13px, `--muted`).
 - The tile styles rotate in order: `--ink` background with `--bg` text, then `--acc` with dark text, then `--card` with `--ink` text.
-- Tile heights vary, and that variation is what makes the masonry work. Give each question a short "key" word for the tile, such as "Event loop", "Joins" or "useEffect".
+- Tile heights vary a lot (about 130px to 360px, in a repeating set of seven), and that variation is what makes the masonry work. Give each question a short "key" word for the tile, such as "Event loop", "Joins" or "useEffect".
 
 ### Empty state
 
@@ -177,7 +177,7 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 ### Playful empty state (INT-47)
 
 - Shown in the answer panel on desktop when no question is selected. Never on a phone (the panel is not shown in list mode).
-- **What falls:** 25 rounded tiles (64px, radius 14px) one after another, every 220ms: the three difficulty emote heads (three times each) and the topic icons (JavaScript, React, PostgreSQL, Node.js, Prisma, Security, API, Networking, some repeated). Tiles are `--tilebg` with the icon in `--acc`; every fourth icon tile is acid with a dark icon. The scene follows the theme.
+- **What falls:** 75 rounded tiles (64px, radius 14px) in random order, one every 90ms: the three difficulty emote heads (three times each) and the topic icons (JavaScript, React, PostgreSQL, Node.js, Prisma, Security, API, Networking, some repeated). Tiles are `--tilebg` with the icon in `--acc`; every fourth icon tile is acid with a dark icon. The scene follows the theme.
 - **How it ends:** the tiles pile up at the bottom of the panel under gravity, inside the panel (walls on both sides and a floor). They can be grabbed and thrown with the mouse (Matter.js mouse constraint). The mouse wheel still scrolls the page.
 - **Text:** "Pick a question" stays real text on top of the scene, and the mouse goes through it to the tiles. The canvas is `aria-hidden`; nothing in it is needed to use the app.
 - **Reduced motion:** nothing moves. The pile is settled in one go and drawn once.

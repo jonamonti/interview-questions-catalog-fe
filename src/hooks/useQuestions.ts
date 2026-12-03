@@ -3,13 +3,18 @@ import type { QuestionFilters } from "../api/types";
 import { queryKeys } from "../api/query-keys";
 import { getQuestions } from "../api/questions";
 
+// The list loads 8 questions at a time, the All questions grid 16
 export const PAGE_SIZE = 8;
+export const GRID_PAGE_SIZE = 16;
 
-const useQuestions = (filters: QuestionFilters) => {
+const useQuestions = (
+  filters: QuestionFilters,
+  pageSize: number = PAGE_SIZE,
+) => {
   return useInfiniteQuery({
-    queryKey: queryKeys.questions.list(filters),
+    queryKey: queryKeys.questions.list(filters, pageSize),
     queryFn: ({ pageParam }) =>
-      getQuestions({ ...filters, page: pageParam, limit: PAGE_SIZE }),
+      getQuestions({ ...filters, page: pageParam, limit: pageSize }),
     // While a new filter loads, keep showing the previous list instead of
     // emptying it (`isPlaceholderData` is true during that time).
     placeholderData: keepPreviousData,

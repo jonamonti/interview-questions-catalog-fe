@@ -11,7 +11,9 @@ type Props = {
 };
 
 const variants = ["ink", "acid", "card"] as const;
-const heights = [150, 196, 168, 214, 180];
+// A wide range of heights (and a period of 7 against the 3 colours) is what
+// makes the masonry read: the columns never line up.
+const heights = [130, 300, 190, 360, 150, 250, 210];
 
 const GridCard = ({ question, index }: Props) => {
   const { search } = useLocation();

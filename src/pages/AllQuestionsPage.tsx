@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router";
-import useQuestions, { PAGE_SIZE } from "../hooks/useQuestions";
+import useQuestions, { GRID_PAGE_SIZE } from "../hooks/useQuestions";
 import useQuestionFilters from "../hooks/useQuestionFilters";
 import FilterPanel from "../components/FilterPanel/FilterPanel";
 import GridCard from "../components/GridCard/GridCard";
@@ -15,7 +15,7 @@ const AllQuestionsPage = () => {
   const { filters, clearFilters } = useQuestionFilters();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const questions = useQuestions(filters);
+  const questions = useQuestions(filters, GRID_PAGE_SIZE);
 
   const list = questions.data?.questions ?? [];
   const total = questions.data?.total ?? 0;
@@ -57,7 +57,7 @@ const AllQuestionsPage = () => {
           </button>
         </div>
       </header>
-      <FilterPanel />
+      <FilterPanel pageSize={GRID_PAGE_SIZE} />
       {questions.isError && !questions.data ? (
         <InlineError
           title="The questions didn't load"
@@ -87,7 +87,7 @@ const AllQuestionsPage = () => {
             aria-busy={questions.isPending || questions.isPlaceholderData}
           >
             {questions.isPending
-              ? [150, 196, 168, 214, 180, 156].map((height, index) => (
+              ? [130, 300, 190, 360, 150, 250].map((height, index) => (
                   <li key={index}>
                     <Skeleton
                       className={styles.tileSkeleton}
@@ -105,7 +105,7 @@ const AllQuestionsPage = () => {
             <LoadMore
               loaded={list.length}
               total={total}
-              pageSize={PAGE_SIZE}
+              pageSize={GRID_PAGE_SIZE}
               isLoading={questions.isFetchingNextPage}
               hasFailed={questions.isFetchNextPageError}
               onLoadMore={() => questions.fetchNextPage()}
