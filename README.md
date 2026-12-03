@@ -110,3 +110,24 @@ is the 180px icon for a phone's home screen.
 Found a security problem? See [`SECURITY.md`](SECURITY.md) for how to report it
 privately. The same contact is served at `/.well-known/security.txt`
 (`public/.well-known/security.txt`); renew its `Expires` date every year.
+
+### Content Security Policy
+
+`public/_headers` sends an enforcing `Content-Security-Policy`: scripts, styles,
+fonts and images only from the site itself (images also `data:`), requests only
+to the site and the API, no plugins, no framing. `%API_ORIGIN%` is replaced at
+build time from `VITE_API_URL`, and the build fails without it.
+
+Rules that follow from it:
+
+- **No inline scripts or styles.** The theme script is `public/theme-init.js`
+  (blocking, no `defer`), and CSS comes from CSS Modules. Do not add `style="..."`
+  attributes in markup or `<style>` tags.
+- **Fonts are self-hosted** (`@fontsource-variable/*`); never link Google Fonts.
+- **Images in answers** may only be same-origin or `data:`. An answer that links
+  an image on another site will be blocked: put the file in `public/` instead.
+- A new API or other host must be added to `connect-src` (or the relevant
+  directive) in `_headers`.
+
+To see what a change would break, switch the header name to
+`Content-Security-Policy-Report-Only` locally and read the browser console.
