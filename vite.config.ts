@@ -5,9 +5,9 @@ import { defineConfig, loadEnv } from "vite";
 // The address the site is shared at. The share-preview tags in index.html need
 // the full address of the site and of the preview image, so it is filled in
 // here, at build time. Change it with the VITE_SITE_URL build variable, e.g.
-// when the site gets a custom domain (INT-59).
-const DEFAULT_SITE_URL =
-  "https://interview-questions-catalog.jonathanmonti.workers.dev";
+// when the domain changes again. The old workers.dev address still opens the
+// site, but it is no longer the shared one (INT-59).
+const DEFAULT_SITE_URL = "https://questions-i-got-asked.dev";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
