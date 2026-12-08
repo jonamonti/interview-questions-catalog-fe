@@ -151,10 +151,15 @@ send nothing.
   off (`dataCollection`). A visitor's search lives in the query string, so
   `scrub.ts` also removes the query string from the page address and from the
   addresses in breadcrumbs, as a second line of defence. Errors from browser
-  extensions and harmless `ResizeObserver` notices are dropped. In the Sentry
-  project settings, also turn on **Prevent Storing of IP Addresses**
-  (Settings, Security and Privacy), because the address is added on Sentry's
-  side.
+  extensions and harmless `ResizeObserver` notices are dropped. Two settings
+  live on Sentry's side, so they are not in the code: **Prevent Storing of IP
+  Addresses** (Settings, Security & Privacy, an organisation setting; turned on
+  and checked on 2026-12-08) keeps the visitor's address out of the event.
+  Sentry still derives a coarse location (a city and country, for example
+  "Salta, Argentina") from the address before discarding it, and shows it in
+  the event's Geography; no IP, no user and no search text are stored. To drop
+  the location too, Advanced Data Scrubbing rules could remove `user.geo`
+  fields (not set up, and untested).
 - **No white page.** A crash under a route shows "Something broke" with a
   Reload button (`RouteError`); an unknown address shows "That page doesn't
   exist" (and is not reported); an error outside the router is caught by
@@ -188,6 +193,12 @@ send nothing.
 | `SENTRY_ORG`        | plain  | The organisation's slug                                                                                  |
 | `SENTRY_PROJECT`    | plain  | The project's slug                                                                                       |
 | `SENTRY_AUTH_TOKEN` | secret | An organisation token that can upload source maps. Type it only in Cloudflare, never in a file or a chat |
+
+**Blockers:** some ad and privacy blockers refuse the connection to Sentry's
+host, so those visitors' errors are lost. It was seen on 2026-12-08: the owner's
+normal Chrome profile blocked even a request from `example.com`, while a phone
+on mobile data worked. If it turns out to lose many events, the alternative is
+a tunnel through the site's own domain (a small relay in a Cloudflare Worker).
 
 **Check it works in production:** open `/sentry-test`. It always crashes: you
 should see the fallback screen, and within a minute an issue in Sentry named
