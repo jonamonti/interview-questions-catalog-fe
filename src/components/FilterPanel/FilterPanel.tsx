@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import useQuestions, { PAGE_SIZE } from "../../hooks/useQuestions";
 import useTags from "../../hooks/useTags";
 import useDifficulties from "../../hooks/useDifficulties";
@@ -18,8 +19,19 @@ type Props = {
 };
 
 const FilterPanel = ({ pageSize = PAGE_SIZE }: Props) => {
-  const { filters, toggleTag, toggleDifficulty, setMatch, setQuery } =
-    useQuestionFilters();
+  const {
+    filters,
+    toggleTag,
+    toggleDifficulty,
+    setMatch,
+    setQuery,
+    clearFilters,
+    hasActiveFilters,
+  } = useQuestionFilters();
+  const panelRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  // What the screen reader says after Clear. Kept while the filters are clear
+  const [clearedMessage, setClearedMessage] = useState("");
   const tags = useTags();
   const difficulties = useDifficulties();
   const questions = useQuestions(filters, pageSize);
@@ -36,13 +48,67 @@ const FilterPanel = ({ pageSize = PAGE_SIZE }: Props) => {
         ? `${total} questions`
         : `${shown} of ${total} questions`;
 
+  const handleClear = () => {
+    // Focus first: the button hides itself once the filters are clear, and
+    // focus would be lost to the page. On a touch screen, focusing the search
+    // field would open the keyboard, so the panel itself gets the focus.
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    (isTouch ? panelRef.current : searchRef.current)?.focus();
+    clearFilters();
+    setClearedMessage(
+      total === undefined
+        ? "Filters cleared"
+        : `Filters cleared. ${total} questions`,
+    );
+  };
+
   return (
-    <section className={styles.filters} aria-label="Filters">
-      <SearchBox value={filters.q} onChange={setQuery} />
+    <section
+      ref={panelRef}
+      tabIndex={-1}
+      className={styles.filters}
+      aria-label="Filters"
+    >
+      <SearchBox value={filters.q} onChange={setQuery} inputRef={searchRef} />
       <div className={styles.filtersRow}>
-        <span className={styles.resultLine}>{resultLine}</span>
+        <div className={styles.counts}>
+          <span className={styles.resultLine}>{resultLine}</span>
+          {/* Always in the layout, so the panel never changes size when the
+              button appears; hidden from everyone while no filter is active */}
+          <span
+            className={styles.clearGroup}
+            data-visible={hasActiveFilters ? "true" : undefined}
+          >
+            <span className={styles.separator} aria-hidden="true">
+              ·
+            </span>
+            <button
+              type="button"
+              className={styles.clear}
+              aria-label="Clear all filters"
+              onClick={handleClear}
+            >
+              Clear
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </span>
+        </div>
         <MatchToggle value={filters.match} onChange={setMatch} />
       </div>
+      <p role="status" className={styles.srOnly}>
+        {hasActiveFilters ? "" : clearedMessage}
+      </p>
       {tags.isError && !tags.data ? (
         <p className={styles.topicsError}>Topics didn't load.</p>
       ) : (
