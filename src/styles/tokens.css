@@ -1,4 +1,12 @@
 :root {
+  /* One spacing scale for gaps and padding (INT-71): 4, 8, 12, 16, 24, 32px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
   --font-sans: "Archivo Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }

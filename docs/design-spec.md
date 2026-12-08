@@ -80,20 +80,29 @@ The fonts are **self-hosted** (INT-53), so no visitor address goes to a third pa
 
 Both are imported in `src/main.tsx`. In CSS the packages call them **Archivo Variable** and **JetBrains Mono Variable**. The names live only in `--font-sans` and `--font-mono` in `src/styles/tokens.css`; every other rule uses the variables.
 
-| Role                                           | Size / line height                | Weight | Other                                                |
-| ---------------------------------------------- | --------------------------------- | ------ | ---------------------------------------------------- |
-| Display: header "Questions I got asked"        | 76px / 0.84                       | 800    | `font-stretch: 62%`, uppercase                       |
-| Display: answer title                          | `clamp(44px, 5vw, 76px)` / 0.9    | 800    | `font-stretch: 62%`, uppercase, `text-wrap: balance` |
-| Display: grid tile word                        | `clamp(48px, 4.4vw, 66px)` / 0.86 | 800    | `font-stretch: 62%`, uppercase                       |
-| Lead (short answer)                            | 22px / 1.42                       | 450    | `text-wrap: pretty`                                  |
-| Body                                           | 17px / 1.62                       | 400    | colour `--soft`                                      |
-| Card title                                     | 16px / 1.28                       | 650    |                                                      |
-| Card preview                                   | 14px / 1.4                        | 400    | colour `--muted`, clamped to 2 lines                 |
-| UI labels (chips, pills)                       | 13–14px                           | 600    |                                                      |
-| Small caps labels (Any / All, Previous / Next) | 12px                              | 700    | uppercase, `letter-spacing: .04–.06em`               |
-| Code                                           | 13.5px / 1.7                      | 400    | JetBrains Mono                                       |
+| Role                                                    | Size / line height              | Weight | Other                                                                         |
+| ------------------------------------------------------- | ------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| Display: header "Questions I got asked"                 | 76px / 0.94                     | 800    | `font-stretch: 62%`, uppercase, `letter-spacing: .01em`                       |
+| Display: "All questions" title                          | `clamp(44px, 6vw, 76px)` / 0.94 | 800    | same as the header                                                            |
+| Display: answer title (and the answer panel's messages) | `clamp(44px, 5vw, 68px)` / 0.94 | 800    | `font-stretch: 62%`, uppercase, `letter-spacing: .01em`, `text-wrap: balance` |
+| Display: "Pick a question" placeholder                  | `clamp(36px, 4vw, 56px)` / 0.9  | 800    | `font-stretch: 62%`, uppercase, `letter-spacing: -.005em`                     |
+| Display: "No match" and empty catalog                   | 34px / 0.95                     | 800    | `font-stretch: 62%`, uppercase, `letter-spacing: -.005em`                     |
+| Display: grid tile word                                 | `clamp(30px, 3vw, 42px)` / 0.92 | 800    | `font-stretch: 62%`, uppercase, centred in the tile                           |
+| Lead (short answer)                                     | 22px / 1.42                     | 450    | `text-wrap: pretty`                                                           |
+| Body                                                    | 17px / 1.62                     | 400    | colour `--soft`                                                               |
+| Card title                                              | 16px / 1.35                     | 650    |                                                                               |
+| Card preview                                            | 14px / 1.5                      | 400    | colour `--muted`, clamped to 2 lines, 4px under the title                     |
+| UI labels (chips, pills)                                | 13–14px                         | 600    |                                                                               |
+| Small caps labels (Any / All, Previous / Next)          | 12px                            | 700    | uppercase, `letter-spacing: .04–.06em`                                        |
+| Code                                                    | 13.5px / 1.7                    | 400    | JetBrains Mono                                                                |
 
 Use `font-variant-numeric: tabular-nums` everywhere, so counts don't jump around.
+
+**Display type needs air (INT-71).** Archivo at 62% width and weight 800 is condensed, tall and heavy, so with tight line heights every line becomes a solid band. The display titles use line height **0.94** and **+.01em** letter spacing. The "Pick a question" placeholder (0.9) and the "No match" and empty catalog titles (0.95) keep their own values, listed in the table. The answer title is `clamp(44px, 5vw, 68px)` (the older spec said 76px; the code's 68px is the one kept).
+
+**One spacing scale** for gaps and padding, as variables in `src/styles/tokens.css`: `--space-1` 4px, `--space-2` 8px, `--space-3` 12px, `--space-4` 16px, `--space-6` 24px, `--space-8` 32px. Use them instead of one-off values.
+
+In the left column: 16px between the top row, the title and the status line; 16px above and below the filter panel (so the header, the filters and the list read as three groups); 12px between cards.
 
 ---
 
@@ -143,7 +152,7 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 
 ### Question card (list)
 
-- A full-width `<button>`: flex row, 14px gap, 14px padding, radius 18px, background `--card`.
+- A full-width `<button>`: flex row, 12px gap, 16px padding (`--space-3`, `--space-4`), radius 18px, background `--card`. Cards are 12px apart in the list. Its loading skeleton has the same padding, gap and height (a one-line title and two lines of preview: 99.6px), so nothing jumps when the data arrives.
 - Shadow: `0 1px 0 rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.35)`.
 - Inside: the icon tile (48px), then the title and a 2-line preview of the short answer.
 - **Difficulty emote:** a 42×42 tile (radius 11px, `--tilebg`) in the top-right corner, 13px from the top and right edges. It holds the emote's head crop at exactly 2× (`difficulty-<level>-head.svg`). Give the card `padding-right: 64px` so the text never runs under it. The tile has `role="img"` and `aria-label="Difficulty: Hard"`.
@@ -251,7 +260,7 @@ Cards that reach the bottom edge of the list shrink and stack up instead of bein
   - `h` = the card's height.
   - `limit` = `edge - h - 26`, the furthest down a card may sit.
   - If `top <= limit`, clear all styles and stop.
-  - Otherwise `d = (top - limit) / (h + 8)` is how deep the card is in the pile, and `k = min(d, 3)`.
+  - Otherwise `d = (top - limit) / (h + gap)` is how deep the card is in the pile, and `k = min(d, 3)`. `gap` is the space between two cards in the list (12px, read from the list's own `row-gap`, so it can change without touching the hook). It is **not** the 8px layer offset below.
   - `transform: translateY(limit - top + k*8 px) scale(1 - k*0.05)` with `transform-origin: 50% 100%`.
   - `filter: brightness(1 - k*0.1)`, so deeper layers get darker.
   - When `k >= 0.85`, hide the card's contents with opacity 0 (.2s), so only the edge shows.
