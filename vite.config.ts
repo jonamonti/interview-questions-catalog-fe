@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { defineConfig, loadEnv } from "vite";
 
 // The address the site is shared at. The share-preview tags in index.html need
@@ -9,12 +10,34 @@ import { defineConfig, loadEnv } from "vite";
 // site, but it is no longer the shared one (INT-59).
 const DEFAULT_SITE_URL = "https://questions-i-got-asked.dev";
 
+// The commit that is being built: Cloudflare's builds set WORKERS_CI_COMMIT_SHA,
+// GitHub Actions sets GITHUB_SHA. Sentry tags every event with it (INT-61).
+const release =
+  process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "dev";
+
+// Source maps are only made, and uploaded to Sentry, when the build has the
+// credentials. They are deleted from dist after the upload, and the build
+// fails if one is left (scripts/assert-no-sourcemaps.mjs), so they are never
+// served. SENTRY_AUTH_TOKEN is a secret: set it only as a build secret.
+const uploadSourceMaps = Boolean(
+  process.env.SENTRY_AUTH_TOKEN &&
+  process.env.SENTRY_ORG &&
+  process.env.SENTRY_PROJECT,
+);
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const siteUrl = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
+  // Where the browser sends error events (the host of the Sentry DSN). Empty
+  // when error tracking is off.
+  const sentryOrigin = env.VITE_SENTRY_DSN
+    ? new URL(env.VITE_SENTRY_DSN).origin
+    : "";
 
   return {
+    define: { __APP_RELEASE__: JSON.stringify(release) },
+    build: { sourcemap: uploadSourceMaps ? "hidden" : false },
     plugins: [
       react(),
       {
@@ -40,11 +63,30 @@ export default defineConfig(({ mode }) => {
             const apiOrigin = new URL(env.VITE_API_URL).origin;
             writeFileSync(
               file,
-              readFileSync(file, "utf8").replaceAll("%API_ORIGIN%", apiOrigin),
+              readFileSync(file, "utf8")
+                .replaceAll("%API_ORIGIN%", apiOrigin)
+                // Error tracking adds one more host, or nothing when it is off
+                .replaceAll(
+                  " %SENTRY_ORIGIN%",
+                  sentryOrigin ? ` ${sentryOrigin}` : "",
+                ),
             );
           },
         },
       },
+      // Last, as Sentry asks: it uploads the maps, then deletes them
+      ...(uploadSourceMaps
+        ? [
+            sentryVitePlugin({
+              org: process.env.SENTRY_ORG,
+              project: process.env.SENTRY_PROJECT,
+              authToken: process.env.SENTRY_AUTH_TOKEN,
+              release: { name: release },
+              sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map"] },
+              telemetry: false,
+            }),
+          ]
+        : []),
     ],
   };
 });

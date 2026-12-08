@@ -21,10 +21,11 @@ The app runs at `http://localhost:5173`.
 
 ## Environment variables
 
-| Variable        | Default                             | Description                                                                                     |
-| --------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `VITE_API_URL`  | `http://localhost:3000`             | Base URL of the backend API (no trailing slash)                                                 |
-| `VITE_SITE_URL` | `https://questions-i-got-asked.dev` | Optional. The address the site is shared at, used in the share-preview tags (no trailing slash) |
+| Variable          | Default                             | Description                                                                                                      |
+| ----------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`    | `http://localhost:3000`             | Base URL of the backend API (no trailing slash)                                                                  |
+| `VITE_SITE_URL`   | `https://questions-i-got-asked.dev` | Optional. The address the site is shared at, used in the share-preview tags (no trailing slash)                  |
+| `VITE_SENTRY_DSN` | none (error tracking off)           | Optional. The Sentry project's DSN. It is public by design, so it may be a build variable (see "Error tracking") |
 
 Vite only exposes variables that start with `VITE_` to the browser, and they end
 up in the public bundle. Never put secrets in them. The app only reads data, so
@@ -127,7 +128,72 @@ Rules that follow from it:
 - **Images in answers** may only be same-origin or `data:`. An answer that links
   an image on another site will be blocked: put the file in `public/` instead.
 - A new API or other host must be added to `connect-src` (or the relevant
-  directive) in `_headers`.
+  directive) in `_headers`. The error tracking host is added by the build (see
+  below).
 
 To see what a change would break, switch the header name to
 `Content-Security-Policy-Report-Only` locally and read the browser console.
+
+## Error tracking (Sentry)
+
+Without it, a JavaScript error in a visitor's browser would go unnoticed.
+Errors are sent to [Sentry](https://sentry.io) (free Developer plan). It is off
+unless `VITE_SENTRY_DSN` is set at build time, so development and the CI build
+send nothing.
+
+**What the code does** (`src/monitoring/`, `src/components/ErrorScreen/`):
+
+- **Only errors.** No performance tracing and no session replay. The SDK's
+  anonymous session pings (a random id, the release and the environment) stay
+  on: they give "crash-free sessions per release".
+- **Nothing personal.** This SDK version collects user info, cookies, headers
+  and URL query parameters unless told not to, so `Sentry.init` turns every one
+  off (`dataCollection`). A visitor's search lives in the query string, so
+  `scrub.ts` also removes the query string from the page address and from the
+  addresses in breadcrumbs, as a second line of defence. Errors from browser
+  extensions and harmless `ResizeObserver` notices are dropped. In the Sentry
+  project settings, also turn on **Prevent Storing of IP Addresses**
+  (Settings, Security and Privacy), because the address is added on Sentry's
+  side.
+- **No white page.** A crash under a route shows "Something broke" with a
+  Reload button (`RouteError`); an unknown address shows "That page doesn't
+  exist" (and is not reported); an error outside the router is caught by
+  `Sentry.ErrorBoundary` in `main.tsx`.
+- **Release and environment.** Every event carries the commit that was built
+  (`WORKERS_CI_COMMIT_SHA` in Cloudflare's build, `GITHUB_SHA` in Actions) and
+  `production` or `development`.
+- **Readable stack traces.** When the build has `SENTRY_AUTH_TOKEN`,
+  `SENTRY_ORG` and `SENTRY_PROJECT`, it makes source maps, uploads them to
+  Sentry and **deletes them** from `dist`. `scripts/assert-no-sourcemaps.mjs`
+  runs after the build and fails it if a map, or a pointer to one, is left, so
+  the deploy stops instead of publishing the TypeScript source. Without those
+  variables no maps are made at all. If the upload itself fails (an expired
+  token, a Sentry outage), the maps are still deleted and the deploy still goes
+  out, so an outage at Sentry never blocks the site; the only trace is a
+  `[sentry-vite-plugin] Error` line in the Cloudflare build log, and stack traces
+  in Sentry come out minified. Look there if they do.
+- **Content Security Policy.** The browser sends events straight to Sentry, so
+  the host of the DSN is added to `connect-src` by the build (`%SENTRY_ORIGIN%`
+  in `public/_headers`; nothing is added when tracking is off). The other option
+  was a tunnel through the site's own domain, which needs a server-side relay
+  and the site is static assets only. The cost of the chosen way: some ad
+  blockers drop the events.
+
+**Build variables in Cloudflare** (Settings, Variables and secrets, in the
+**Build** section):
+
+| Variable            | Kind   | What                                                                                                     |
+| ------------------- | ------ | -------------------------------------------------------------------------------------------------------- |
+| `VITE_SENTRY_DSN`   | plain  | The project's DSN (public)                                                                               |
+| `SENTRY_ORG`        | plain  | The organisation's slug                                                                                  |
+| `SENTRY_PROJECT`    | plain  | The project's slug                                                                                       |
+| `SENTRY_AUTH_TOKEN` | secret | An organisation token that can upload source maps. Type it only in Cloudflare, never in a file or a chat |
+
+**Check it works in production:** open `/sentry-test`. It always crashes: you
+should see the fallback screen, and within a minute an issue in Sentry named
+"Sentry test error (INT-61)" with a readable stack trace (file names and lines of
+the original TypeScript) and the release of the deployed commit. The page adds
+no risk: the DSN is public, so anyone could already send events without it.
+
+**Alerts:** in Sentry, Alerts, the default rule emails the owner when a new
+issue appears. Keep it.
