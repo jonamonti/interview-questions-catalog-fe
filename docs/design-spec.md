@@ -30,8 +30,8 @@ The sample questions on the canvas are placeholders; the real ones come from the
 
 ### All questions view
 
-- A full-width grid with a masonry layout made with CSS columns: `column-width: 300px; column-gap: 8px`.
-- The top bar holds the search ("I was asked about…"), the topic chips, a result count, the theme switch and a round close button (44px).
+- A full-width grid with a masonry layout built in JavaScript (`src/components/GridCard/grid-layout.ts`), not with CSS columns: columns are 300px wide with an 8px gap, and `columnCountFor(width)` works out how many fit from the grid's width (one below about 608px). Each tile goes into the currently shortest column (`splitIntoColumns`), decided from its position in the list alone, so tiles already on screen never move when "Load more" adds more.
+- The top bar holds only the title "All questions" in display type, the theme switch and a round close button (44px). Under it sits the same filter panel as the home page (search, result count with Clear, Any / All toggle, topic chips, difficulty chips), because the filters are shared between the two views.
 - Clicking a grid card goes back to the list view and selects that question. On a phone it opens that question in answer mode.
 - Loads 16 at a time (the list loads 8), with the same "Load more" button centred under the grid (max 420px wide).
 - In React these are two routes, for example `/` and `/all`. Search, filters and theme are shared state between them.
@@ -80,18 +80,18 @@ The fonts are **self-hosted** (INT-53), so no visitor address goes to a third pa
 
 Both are imported in `src/main.tsx`. In CSS the packages call them **Archivo Variable** and **JetBrains Mono Variable**. The names live only in `--font-sans` and `--font-mono` in `src/styles/tokens.css`; every other rule uses the variables.
 
-| Role                                           | Size / line height                | Weight | Other                                                |
-| ---------------------------------------------- | --------------------------------- | ------ | ---------------------------------------------------- |
-| Display: header "Questions I got asked"        | 76px / 0.84                       | 800    | `font-stretch: 62%`, uppercase                       |
-| Display: answer title                          | `clamp(44px, 5vw, 76px)` / 0.9    | 800    | `font-stretch: 62%`, uppercase, `text-wrap: balance` |
-| Display: grid tile word                        | `clamp(48px, 4.4vw, 66px)` / 0.86 | 800    | `font-stretch: 62%`, uppercase                       |
-| Lead (short answer)                            | 22px / 1.42                       | 450    | `text-wrap: pretty`                                  |
-| Body                                           | 17px / 1.62                       | 400    | colour `--soft`                                      |
-| Card title                                     | 16px / 1.28                       | 650    |                                                      |
-| Card preview                                   | 14px / 1.4                        | 400    | colour `--muted`, clamped to 2 lines                 |
-| UI labels (chips, pills)                       | 13–14px                           | 600    |                                                      |
-| Small caps labels (Any / All, Previous / Next) | 12px                              | 700    | uppercase, `letter-spacing: .04–.06em`               |
-| Code                                           | 13.5px / 1.7                      | 400    | JetBrains Mono                                       |
+| Role                                           | Size / line height              | Weight | Other                                                |
+| ---------------------------------------------- | ------------------------------- | ------ | ---------------------------------------------------- |
+| Display: header "Questions I got asked"        | 76px / 0.84                     | 800    | `font-stretch: 62%`, uppercase                       |
+| Display: answer title                          | `clamp(44px, 5vw, 76px)` / 0.9  | 800    | `font-stretch: 62%`, uppercase, `text-wrap: balance` |
+| Display: grid tile word                        | `clamp(30px, 3vw, 42px)` / 0.92 | 800    | `font-stretch: 62%`, uppercase, centred in the tile  |
+| Lead (short answer)                            | 22px / 1.42                     | 450    | `text-wrap: pretty`                                  |
+| Body                                           | 17px / 1.62                     | 400    | colour `--soft`                                      |
+| Card title                                     | 16px / 1.28                     | 650    |                                                      |
+| Card preview                                   | 14px / 1.4                      | 400    | colour `--muted`, clamped to 2 lines                 |
+| UI labels (chips, pills)                       | 13–14px                         | 600    |                                                      |
+| Small caps labels (Any / All, Previous / Next) | 12px                            | 700    | uppercase, `letter-spacing: .04–.06em`               |
+| Code                                           | 13.5px / 1.7                    | 400    | JetBrains Mono                                       |
 
 Use `font-variant-numeric: tabular-nums` everywhere, so counts don't jump around.
 
@@ -180,7 +180,9 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 - A `<button>` holding a tile (radius 18px, padding `16px 18px 18px`), with the icon tile at the top left, the difficulty emote tile at the top right (the same 42px tile as on the cards) and the big word at the bottom. On acid tiles both small tiles turn `#0a0a0a`.
 - Under it sit the full question (16/650) and its tags (13px, `--muted`).
 - The tile styles rotate in order: `--ink` background with `--bg` text, then `--acc` with dark text, then `--card` with `--ink` text.
-- Tile heights vary a lot (about 130px to 360px, in a repeating set of seven), and that variation is what makes the masonry work. Give each question a short "key" word for the tile, such as "Event loop", "Joins" or "useEffect".
+- **Tile heights (INT-70):** with **two or more columns** they vary a lot, in a repeating set of seven, `[130, 300, 190, 360, 150, 250, 210]` px (minimum heights; the tile grows if the content needs it), and that variation is what makes the masonry interlock. With **one column** (a phone) there is nothing to interlock with and varied heights only look random and add scrolling, so **all tiles share one height, 170px**, and the rotating colours keep the column lively. The rule follows the column count, not the 900px breakpoint, so tablets and narrow desktop windows keep the masonry look. Turning a phone to landscape can change the count, and the heights switch with it.
+- **Skeletons** use the same rule: a tile's height plus 72px for the title and tags, so nothing jumps when the tiles arrive.
+- Give each question a short "key" word for the tile, such as "Event loop", "Joins" or "useEffect". The word is centred in the space under the two small tiles.
 
 ### Empty state
 
