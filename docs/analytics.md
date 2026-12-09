@@ -144,7 +144,20 @@ build with the Preview hosts added on your own machine.
    hours.
 4. Admin, Data collection: leave **Google signals** and **User-provided data** off,
    and do not link Google Ads.
-5. Optional: a data filter for internal traffic, so your own visits are not
+5. **Redact the search text from every address.** Google adds the page's real
+   address (`page_location`) to **every** event it sends, including its own scroll
+   and engagement events and our product events, and while someone is searching
+   that address ends in `?q=<what they typed>`. Our own `page_view` tag sends a
+   cleaned address, but that does not cover the others (found on 2026-12-09, in
+   Realtime). Fix: in the stream, **Redact data**: under _URL query parameter keys_
+   add `q` (type it and press **Enter** so it becomes a chip, then save), and turn
+   on _Email addresses_. Google then replaces the value: `?q=(redacted)`. It does
+   this in the visitor's browser before sending, from the stream's published
+   settings, which browsers keep for up to **15 minutes**: a test right after
+   saving can still show the old address. The searched text itself still arrives,
+   deliberately, in the `search_term` parameter of the `search` event, where the
+   code has cut it to 60 characters and removed emails and phone numbers.
+6. Optional: a data filter for internal traffic, so your own visits are not
    counted.
 
 **2. Tag Manager** (tagmanager.google.com)
@@ -192,7 +205,8 @@ retry the build.
   and Custom JavaScript). The stream's settings are at
   `https://www.googletagmanager.com/gtag/destination?id=G-XXXXXXXXXX&l=dataLayer&cx=c`:
   there must be **no `__ccd_em_page_view`** entry (that is Google's automatic page
-  view) and none for site search.
+  view) and none for site search, and the `__ccd_auto_redact` entry must show
+  `"vtp_redactQueryParams":"q"` and `"vtp_redactEmail":true`.
 - Then decline from `/privacy` and check that the cookies are gone (DevTools,
   Application, Cookies).
 
