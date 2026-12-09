@@ -16,9 +16,80 @@
   padding: 0 4px;
 }
 
+.filters:focus {
+  outline: none;
+}
+
+.counts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .resultLine {
   font-size: 13px;
   color: var(--muted);
+}
+
+/* "· CLEAR ×" after the count (INT-72). It stays in the layout and only fades,
+   so the row never changes size. While hidden it is also out of the tab order
+   and invisible to screen readers (visibility), after the fade. */
+.clearGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+
+.clearGroup[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.18s ease;
+}
+
+.separator {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--ink);
+  }
+}
+
+/* A 44px tap area on touch screens, without changing how it looks or the row */
+@media (pointer: coarse) {
+  .clear {
+    padding: 13px 8px;
+    margin: -13px -8px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .chipList {

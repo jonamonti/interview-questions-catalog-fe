@@ -141,6 +141,14 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 - The active one has background `--ink` and text `--bg`.
 - It maps to the API's match-any / match-all filter.
 
+### Clear button (INT-72)
+
+- A text button in the filter panel's count row, right after the count, with the Any / All toggle staying on the right: `4 of 31 questions · CLEAR ×  [ANY|ALL]`. The same `FilterPanel` is on the home page and on All questions, so both get it.
+- **Shown only while a filter is active:** a topic chip, a difficulty chip, a search text, or match set to All. Otherwise it is hidden, and it stays in the layout, so the panel and the cards never move when it appears. It fades (opacity only, .18s; no animation with reduced motion). While hidden it is out of the tab order and invisible to screen readers (`visibility: hidden` after the fade).
+- **Look:** 12px, weight 700, uppercase, letter spacing .04em, colour `--muted` (`--ink` on hover), with a small × icon (11px, same line style as the grid's close icon). A `·` separator in `--muted` before it. On touch screens it has a 44px tap area (padding with a negative margin), without changing the look.
+- **Does:** `clearFilters()`: empties the topic chips, the difficulty chips and the search text, and sets Any / All back to Any. The URL loses the filter parameters (other parameters stay). It is always **one new history entry**, even when it empties the search text, so the back button brings the filters back. The list goes back to the first page.
+- **Accessibility:** accessible name "Clear all filters". After clearing, focus moves to the search field (on touch screens, to the filter panel instead, so the keyboard does not open), and a polite live region says "Filters cleared. 31 questions".
+
 ### Question card (list)
 
 - A full-width `<button>`: flex row, 14px gap, 14px padding, radius 18px, background `--card`.
