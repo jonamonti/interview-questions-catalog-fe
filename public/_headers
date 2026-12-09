@@ -5,4 +5,4 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' %API_ORIGIN% %SENTRY_ORIGIN%; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' %ANALYTICS_SCRIPT%; style-src 'self'; font-src 'self'; img-src 'self' data: %ANALYTICS_IMG%; connect-src 'self' %API_ORIGIN% %SENTRY_ORIGIN% %ANALYTICS_CONNECT%; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests

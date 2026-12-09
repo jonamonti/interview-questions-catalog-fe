@@ -10,6 +10,7 @@ import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import InlineError from "../components/InlineError/InlineError";
 import Skeleton from "../components/Skeleton/Skeleton";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
+import PrivacyLink from "../components/PrivacyLink/PrivacyLink";
 import {
   columnCountFor,
   skeletonHeight,
@@ -161,6 +162,7 @@ const AllQuestionsPage = () => {
           )}
         </>
       )}
+      <PrivacyLink />
     </div>
   );
 };

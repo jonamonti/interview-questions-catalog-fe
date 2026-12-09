@@ -1,0 +1,56 @@
+.banner {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(520px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--hover),
+    0 12px 32px -12px rgba(0, 0, 0, 0.45);
+  animation: bannerIn 0.28s ease both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions .accept {
+  background: var(--acc);
+  color: var(--on-acc);
+  &:hover {
+    background: var(--acc);
+    filter: brightness(0.94);
+  }
+}

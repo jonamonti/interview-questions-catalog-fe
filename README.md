@@ -208,3 +208,15 @@ no risk: the DSN is public, so anyone could already send events without it.
 
 **Alerts:** in Sentry, Alerts, the default rule emails the owner when a new
 issue appears. Keep it.
+
+## Analytics
+
+Visits are counted with Google Analytics 4 through Google Tag Manager, **only
+after the visitor accepts** in a small banner. Before that, nothing is loaded
+from Google and no cookie is set. It is off in development and in any build
+without `VITE_GTM_ID`. The page views leave out the visitor's search text. The
+visitor-facing note is the `/privacy` page, linked from the bottom of the list and
+of the grid; it is also where a visitor can change their answer.
+
+The decision, how it works, the CSP hosts (and what not to put in the Tag Manager
+container) and the Google setup steps are in [`docs/analytics.md`](docs/analytics.md).

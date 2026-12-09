@@ -34,6 +34,19 @@ export default defineConfig(({ mode }) => {
   const sentryOrigin = env.VITE_SENTRY_DSN
     ? new URL(env.VITE_SENTRY_DSN).origin
     : "";
+  // The hosts Google Analytics through Tag Manager needs, only when visit
+  // counting is on (VITE_GTM_ID). Exactly Google's list for GA4 without ads:
+  // https://developers.google.com/tag-platform/security/guides/csp
+  // Custom HTML tags and custom JavaScript variables in the container would need
+  // more ('unsafe-inline' or a nonce, 'unsafe-eval'): do not use them.
+  const analytics = env.VITE_GTM_ID
+    ? {
+        script: "https://www.googletagmanager.com",
+        img: "https://www.googletagmanager.com https://*.google-analytics.com",
+        connect:
+          "https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
+      }
+    : { script: "", img: "", connect: "" };
 
   return {
     define: { __APP_RELEASE__: JSON.stringify(release) },
@@ -69,6 +82,19 @@ export default defineConfig(({ mode }) => {
                 .replaceAll(
                   " %SENTRY_ORIGIN%",
                   sentryOrigin ? ` ${sentryOrigin}` : "",
+                )
+                // Visit counting adds its hosts, or nothing when it is off
+                .replaceAll(
+                  " %ANALYTICS_SCRIPT%",
+                  analytics.script ? ` ${analytics.script}` : "",
+                )
+                .replaceAll(
+                  " %ANALYTICS_IMG%",
+                  analytics.img ? ` ${analytics.img}` : "",
+                )
+                .replaceAll(
+                  " %ANALYTICS_CONNECT%",
+                  analytics.connect ? ` ${analytics.connect}` : "",
                 ),
             );
           },
