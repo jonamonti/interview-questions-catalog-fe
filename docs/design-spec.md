@@ -30,8 +30,8 @@ The sample questions on the canvas are placeholders; the real ones come from the
 
 ### All questions view
 
-- A full-width grid with a masonry layout made with CSS columns: `column-width: 300px; column-gap: 8px`.
-- The top bar holds the search ("I was asked about…"), the topic chips, a result count, the theme switch and a round close button (44px).
+- A full-width grid with a masonry layout built in JavaScript (`src/components/GridCard/grid-layout.ts`), not with CSS columns: columns are 300px wide with an 8px gap, and `columnCountFor(width)` works out how many fit from the grid's width (one below about 608px). Each tile goes into the currently shortest column (`splitIntoColumns`), decided from its position in the list alone, so tiles already on screen never move when "Load more" adds more.
+- The top bar holds only the title "All questions" in display type, the theme switch and a round close button (44px). Under it sits the same filter panel as the home page (search, result count with Clear, Any / All toggle, topic chips, difficulty chips), because the filters are shared between the two views.
 - Clicking a grid card goes back to the list view and selects that question. On a phone it opens that question in answer mode.
 - Loads 16 at a time (the list loads 8), with the same "Load more" button centred under the grid (max 420px wide).
 - In React these are two routes, for example `/` and `/all`. Search, filters and theme are shared state between them.
@@ -150,6 +150,14 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 - The active one has background `--ink` and text `--bg`.
 - It maps to the API's match-any / match-all filter.
 
+### Clear button (INT-72)
+
+- A text button in the filter panel's count row, right after the count, with the Any / All toggle staying on the right: `4 of 31 questions · CLEAR ×  [ANY|ALL]`. The same `FilterPanel` is on the home page and on All questions, so both get it.
+- **Shown only while a filter is active:** a topic chip, a difficulty chip, a search text, or match set to All. Otherwise it is hidden, and it stays in the layout, so the panel and the cards never move when it appears. It fades (opacity only, .18s; no animation with reduced motion). While hidden it is out of the tab order and invisible to screen readers (`visibility: hidden` after the fade).
+- **Look:** 12px, weight 700, uppercase, letter spacing .04em, colour `--muted` (`--ink` on hover), with a small × icon (11px, same line style as the grid's close icon). A `·` separator in `--muted` before it. On touch screens it has a 44px tap area (padding with a negative margin), without changing the look.
+- **Does:** `clearFilters()`: empties the topic chips, the difficulty chips and the search text, and sets Any / All back to Any. The URL loses the filter parameters (other parameters stay). It is always **one new history entry**, even when it empties the search text, so the back button brings the filters back. The list goes back to the first page.
+- **Accessibility:** accessible name "Clear all filters". After clearing, focus moves to the search field (on touch screens, to the filter panel instead, so the keyboard does not open), and a polite live region says "Filters cleared. 31 questions".
+
 ### Question card (list)
 
 - A full-width `<button>`: flex row, 12px gap, 16px padding (`--space-3`, `--space-4`), radius 18px, background `--card`. Cards are 12px apart in the list. Its loading skeleton has the same padding, gap and height (a one-line title and two lines of preview: 99.6px), so nothing jumps when the data arrives.
@@ -181,7 +189,9 @@ Shapes: pills and chips are fully round (`999px`), cards 18px, panels 20px, icon
 - A `<button>` holding a tile (radius 18px, padding `16px 18px 18px`), with the icon tile at the top left, the difficulty emote tile at the top right (the same 42px tile as on the cards) and the big word at the bottom. On acid tiles both small tiles turn `#0a0a0a`.
 - Under it sit the full question (16/650) and its tags (13px, `--muted`).
 - The tile styles rotate in order: `--ink` background with `--bg` text, then `--acc` with dark text, then `--card` with `--ink` text.
-- Tile heights vary a lot (about 130px to 360px, in a repeating set of seven), and that variation is what makes the masonry work. Give each question a short "key" word for the tile, such as "Event loop", "Joins" or "useEffect".
+- **Tile heights (INT-70):** with **two or more columns** they vary a lot, in a repeating set of seven, `[130, 300, 190, 360, 150, 250, 210]` px (minimum heights; the tile grows if the content needs it), and that variation is what makes the masonry interlock. With **one column** (a phone) there is nothing to interlock with and varied heights only look random and add scrolling, so **all tiles share one height, 170px**, and the rotating colours keep the column lively. The rule follows the column count, not the 900px breakpoint, so tablets and narrow desktop windows keep the masonry look. Turning a phone to landscape can change the count, and the heights switch with it.
+- **Skeletons** use the same rule: a tile's height plus 72px for the title and tags, so nothing jumps when the tiles arrive.
+- Give each question a short "key" word for the tile, such as "Event loop", "Joins" or "useEffect". The word is centred in the space under the two small tiles.
 
 ### Empty state
 

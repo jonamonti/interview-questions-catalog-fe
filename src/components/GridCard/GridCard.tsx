@@ -9,13 +9,15 @@ type Props = {
   question: Question;
   // Position in the grid: sets the tile colour and height, in rotation
   index: number;
+  // How many columns the grid has now: with one, all tiles share one height
+  columnCount: number;
   // Tiles added by "Load more" fade in; the first ones just appear
   animate?: boolean;
 };
 
 const variants = ["ink", "acid", "card"] as const;
 
-const GridCard = ({ question, index, animate = false }: Props) => {
+const GridCard = ({ question, index, columnCount, animate = false }: Props) => {
   const { search } = useLocation();
   const variant = variants[index % variants.length];
   // The label is optional; without it, the first topic names the tile
@@ -29,7 +31,10 @@ const GridCard = ({ question, index, animate = false }: Props) => {
         .filter(Boolean)
         .join(" ")}
     >
-      <span className={styles.tile} style={{ minHeight: tileMinHeight(index) }}>
+      <span
+        className={styles.tile}
+        style={{ minHeight: tileMinHeight(index, columnCount) }}
+      >
         <span className={styles.icons}>
           <TopicIcon tags={question.tags} className={styles.topicIcon} />
           <DifficultyEmote

@@ -133,6 +133,7 @@ const AllQuestionsPage = () => {
                       <GridCard
                         question={list[index]}
                         index={index}
+                        columnCount={columnCount}
                         animate={index >= GRID_PAGE_SIZE}
                       />
                     </li>
@@ -140,7 +141,7 @@ const AllQuestionsPage = () => {
                     <li key={`skeleton-${index}`}>
                       <Skeleton
                         className={styles.tileSkeleton}
-                        style={{ height: skeletonHeight(index) }}
+                        style={{ height: skeletonHeight(index, columnCount) }}
                       />
                     </li>
                   ),

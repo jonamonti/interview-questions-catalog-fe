@@ -45,7 +45,10 @@ const useQuestionFilters = () => {
     q: searchParams.get("q") ?? "",
   };
 
-  const update = (changes: Partial<FilterState>) => {
+  const update = (
+    changes: Partial<FilterState>,
+    options?: { replace?: boolean },
+  ) => {
     const next = { ...current, ...changes };
     const params = new URLSearchParams(searchParams);
     if (next.tags.length > 0) params.set("tags", next.tags.join(","));
@@ -59,7 +62,9 @@ const useQuestionFilters = () => {
     else params.delete("q");
     // Typing in the search box replaces the history entry, so the back button
     // does not step through every search text
-    setSearchParams(params, { replace: next.q !== current.q });
+    setSearchParams(params, {
+      replace: options?.replace ?? next.q !== current.q,
+    });
   };
 
   const toggleTag = (slug: string) =>
@@ -74,8 +79,18 @@ const useQuestionFilters = () => {
     });
   const setMatch = (match: Match) => update({ match });
   const setQuery = (q: string) => update({ q });
+  // Always its own history entry (even when it empties the search text), so
+  // the back button brings the filters back
   const clearFilters = () =>
-    update({ tags: [], match: DEFAULT_MATCH, difficulty: [], q: "" });
+    update(
+      { tags: [], match: DEFAULT_MATCH, difficulty: [], q: "" },
+      { replace: false },
+    );
+  const hasActiveFilters =
+    current.tags.length > 0 ||
+    current.difficulty.length > 0 ||
+    current.match !== DEFAULT_MATCH ||
+    current.q !== "";
 
   return {
     filters: current,
@@ -84,6 +99,7 @@ const useQuestionFilters = () => {
     setMatch,
     setQuery,
     clearFilters,
+    hasActiveFilters,
   };
 };
 
