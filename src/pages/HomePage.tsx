@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "../analytics/analytics";
 import useIsPhone from "../hooks/useIsPhone";
 import useCardPile from "../hooks/useCardPile";
 import useQuestion from "../hooks/useQuestion";
@@ -26,7 +27,8 @@ const FADE_OUT_MS = 400;
 
 const HomePage = () => {
   const { filters, clearFilters } = useQuestionFilters();
-  const { search } = useLocation();
+  const location = useLocation();
+  const { search } = location;
   const questions = useQuestions(filters);
   // The header shows the overall count, which doesn't change with the filters.
   // With no filters selected, this is the same query as `questions`.
@@ -74,8 +76,34 @@ const HomePage = () => {
   }, [shownRaw, isPhone]);
 
   const handleSelect = (id: number) => {
-    navigate({ pathname: `/questions/${id}`, search });
+    navigate(
+      { pathname: `/questions/${id}`, search },
+      { state: { source: "list" } },
+    );
   };
+
+  // `question_open`: a question was opened, and from where. The place is passed
+  // along with the navigation (`state`); with none, a first load at a question
+  // address is a shared link, and anything else is the back or forward button.
+  const lastOpened = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (selectedId === undefined) {
+      lastOpened.current = undefined;
+      return;
+    }
+    // The address also changes while filtering or searching: count a question once
+    if (lastOpened.current === selectedId) return;
+    lastOpened.current = selectedId;
+    const source =
+      location.key === "default"
+        ? "shared_link"
+        : ((
+            location.state as {
+              source?: "list" | "grid" | "previous_next";
+            } | null
+          )?.source ?? "history");
+    trackEvent("question_open", { question_id: selectedId, source });
+  }, [selectedId, location.key, location.state]);
 
   const cardCount = questions.data?.questions.length ?? 0;
   const loadedCount = cardCount;
@@ -102,9 +130,13 @@ const HomePage = () => {
         <header className={styles.header}>
           <div className={styles.topRow}>
             <PillButton
-              onClick={() =>
-                navigate({ pathname: "/all", search }, { viewTransition: true })
-              }
+              onClick={() => {
+                trackEvent("view_switch", { view: "grid" });
+                navigate(
+                  { pathname: "/all", search },
+                  { viewTransition: true },
+                );
+              }}
             >
               Show all questions
             </PillButton>
@@ -227,7 +259,13 @@ const HomePage = () => {
                       pageSize={PAGE_SIZE}
                       isLoading={questions.isFetchingNextPage}
                       hasFailed={questions.isFetchNextPageError}
-                      onLoadMore={() => questions.fetchNextPage()}
+                      onLoadMore={() => {
+                        trackEvent("load_more", {
+                          view: "list",
+                          loaded: loadedCount,
+                        });
+                        questions.fetchNextPage();
+                      }}
                     />
                   )}
                 </>

@@ -104,3 +104,77 @@ export const trackPageView = (pathname: string, search: string) => {
     page_title: document.title,
   });
 };
+
+// ---- Product events (INT-67) ----
+
+export type EventName =
+  | "question_open"
+  | "search"
+  | "filter_used"
+  | "view_switch"
+  | "theme_switch"
+  | "load_more";
+
+// Every parameter an event can carry. All of them are pushed on every event,
+// the unused ones as `undefined`: Tag Manager's data layer remembers the last
+// value of a key, so without this an old search text or question id would be
+// attached to a later, unrelated event.
+type EventParams = {
+  question_id?: number;
+  source?: "list" | "grid" | "previous_next" | "shared_link" | "history";
+  search_term?: string;
+  results_count?: number;
+  change?: "tag" | "difficulty" | "match" | "clear";
+  tags?: string;
+  difficulties?: string;
+  match?: string;
+  view?: "list" | "grid";
+  theme?: "dark" | "light";
+  loaded?: number;
+};
+
+const PARAM_KEYS: (keyof EventParams)[] = [
+  "question_id",
+  "source",
+  "search_term",
+  "results_count",
+  "change",
+  "tags",
+  "difficulties",
+  "match",
+  "view",
+  "theme",
+  "loaded",
+];
+
+// One event for everything the visitor does besides opening a page. Tag Manager
+// has one trigger (`product_event`) and one GA4 event tag, which takes the name
+// from `ga_event` and the parameters from the keys above. Does nothing until
+// the visitor has accepted, and so never in development.
+export const trackEvent = (name: EventName, params: EventParams = {}) => {
+  if (!isLoaded) return;
+  const payload = Object.fromEntries(
+    PARAM_KEYS.map((key) => [key, params[key]]),
+  );
+  window.dataLayer?.push({
+    event: "product_event",
+    ga_event: name,
+    ...payload,
+  });
+};
+
+export const SEARCH_TERM_MAX_LENGTH = 60;
+
+// What a visitor typed in the search box, made safe to send: trimmed, spaces
+// collapsed, cut to 60 characters. People sometimes paste an email address or a
+// number into a search box; a text that looks like either is not sent at all.
+export const cleanSearchTerm = (text: string) => {
+  const term = text
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, SEARCH_TERM_MAX_LENGTH);
+  if (/\S+@\S+\.\S+/.test(term) || /\d[\d\s().-]{7,}\d/.test(term)) {
+    return "[removed]";
+  }
+  return term;
+};

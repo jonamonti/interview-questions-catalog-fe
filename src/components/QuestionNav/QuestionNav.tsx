@@ -14,6 +14,7 @@ const QuestionNav = (props: Props) => {
       {props.previous && (
         <Link
           to={{ pathname: `/questions/${props.previous.id}`, search }}
+          state={{ source: "previous_next" }}
           className={[styles.link, styles.previous].join(" ")}
         >
           <span className={styles.label}>
@@ -25,6 +26,7 @@ const QuestionNav = (props: Props) => {
       {props.next && (
         <Link
           to={{ pathname: `/questions/${props.next.id}`, search }}
+          state={{ source: "previous_next" }}
           className={[styles.link, styles.next].join(" ")}
         >
           <span className={styles.label}>

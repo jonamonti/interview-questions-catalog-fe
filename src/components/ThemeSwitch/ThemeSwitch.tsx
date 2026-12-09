@@ -1,4 +1,5 @@
 import useTheme from "../../theme/useTheme";
+import { trackEvent } from "../../analytics/analytics";
 import styles from "./ThemeSwitch.module.css";
 
 const ThemeSwitch = () => {
@@ -16,7 +17,11 @@ const ThemeSwitch = () => {
         aria-checked={isDark}
         aria-label="Dark mode"
         className={styles.switch}
-        onClick={() => setTheme(isDark ? "light" : "dark")}
+        onClick={() => {
+          const next = isDark ? "light" : "dark";
+          setTheme(next);
+          trackEvent("theme_switch", { theme: next });
+        }}
       >
         <span className={styles.knob} />
       </button>

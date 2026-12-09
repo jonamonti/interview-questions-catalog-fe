@@ -46,6 +46,60 @@ visitors who decline.
 - **Off in development** and in any build without `VITE_GTM_ID`: nothing is sent
   and the banner does not appear.
 
+## Product events (INT-67)
+
+Besides page views, the code sends **one kind of data layer event**,
+`product_event`, from `trackEvent()` in `src/analytics/analytics.ts`. It carries
+the event's name in `ga_event` and its parameters as flat keys. Nothing is sent
+until the visitor has accepted, so never in development.
+
+| `ga_event`      | When                                                     | Parameters                                                                                                              |
+| --------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `question_open` | a question opens                                         | `question_id`, `source`: `list`, `grid`, `previous_next`, `shared_link` (first load at a question address) or `history` |
+| `search`        | the text in the search box has stayed the same for 1.2 s | `search_term`, `results_count`                                                                                          |
+| `filter_used`   | a topic, a difficulty, the match mode, or Clear          | `change` (`tag`, `difficulty`, `match`, `clear`), `tags`, `difficulties`, `match` (the state after the change)          |
+| `view_switch`   | list to grid or back                                     | `view` (where it went)                                                                                                  |
+| `theme_switch`  | dark or light                                            | `theme` (what it became)                                                                                                |
+| `load_more`     | Load more                                                | `view`, `loaded` (how many were showing)                                                                                |
+
+**Search is the one that carries visitor-typed text**, so it is handled with care:
+only the settled text, never each keystroke; trimmed, spaces collapsed, cut to
+60 characters; a text that looks like an email address or a phone number is sent
+as `[removed]`; and the privacy page says so. A `results_count` of 0 is a question
+worth adding. The `q` parameter is still removed from page views.
+
+**Why one event and not six.** Tag Manager has a single trigger and a single GA4
+event tag for all of them, which read the name and the parameters from the data
+layer. The data layer remembers the last value of every key, so each push sets
+**every** parameter, the unused ones to `undefined`; without that, an old search
+text would be attached to a later `theme_switch`. Adding an event means a new
+name in `EventName`, a call to `trackEvent`, and a row in the privacy page:
+nothing changes in the container (a new _parameter_ also needs its variable and
+row in the tag, below).
+
+**Container setup for the events** (Tag Manager)
+
+1. **Variables:** _Data Layer Variables_, one for each name below (the Data Layer
+   Variable Name is the same word, Version 2): `ga_event`, `question_id`,
+   `source`, `search_term`, `results_count`, `change`, `tags`, `difficulties`,
+   `match`, `view`, `theme`, `loaded`. Name them `DLV <word>`.
+2. **Trigger:** _Custom Event_, Event name `product_event`, named
+   `Event product_event`.
+3. **Tag:** _Google Analytics: GA4 Event_, Measurement ID `G-XXXXXXXXXX`, **Event
+   Name `{{DLV ga_event}}`**, and one event parameter row for each of the eleven
+   keys other than `ga_event` (name `question_id`, value `{{DLV question_id}}`,
+   and so on). A key that is `undefined` is not sent. Trigger: `Event product_event`.
+   Name it `GA4 product_event`. Consent: _Require additional consent_
+   `analytics_storage`, as for the other tags.
+4. **Submit** (publish).
+
+**GA4:** Realtime shows the event names and their parameters as soon as they
+arrive. To use the parameters in reports and Explorations, register them first
+(Admin, Custom definitions, **Create custom dimension**, scope _Event_, one per
+parameter): `question_id`, `source`, `search_term`, `results_count`, `change`,
+`tags`, `difficulties`, `match`, `view`, `theme`, `loaded`. The free limit is 50
+event-scoped dimensions. A dimension only fills in from the day it is created.
+
 ## CSP
 
 The build adds Google's list for GA4 without ads, only when `VITE_GTM_ID` is set

@@ -37,6 +37,21 @@ const PrivacyPage = () => {
               region, and the kind of device and browser.
             </li>
             <li>
+              <strong>What it does:</strong> besides pages, it counts which
+              question opens and from where (the list, the grid, a shared link
+              or the previous and next buttons), which topic and difficulty
+              filters you use, switching between the list and the grid and
+              between dark and light, and pressing Load more.
+            </li>
+            <li>
+              <strong>What you search for:</strong> so I know which questions to
+              add, it also sends the text you searched for, once you stop
+              typing, and how many questions it found. The text is cut to 60
+              characters, and one that looks like an email address or a phone
+              number is not sent. Please do not type personal data into the
+              search box.
+            </li>
+            <li>
               <strong>What it does not get:</strong> your name, your email, or
               your IP address (Google Analytics does not log it). Ads
               personalization and ad storage are switched off.
