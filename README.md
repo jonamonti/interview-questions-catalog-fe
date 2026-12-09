@@ -218,5 +218,7 @@ without `VITE_GTM_ID`. The page views leave out the visitor's search text. The
 visitor-facing note is the `/privacy` page, linked from the bottom of the list and
 of the grid; it is also where a visitor can change their answer.
 
+Besides pages it sends six product events (which question opens and from where, searches with how many results they found, filters, view and theme switches, load more); they are listed in the same document and on the privacy page.
+
 The decision, how it works, the CSP hosts (and what not to put in the Tag Manager
 container) and the Google setup steps are in [`docs/analytics.md`](docs/analytics.md).

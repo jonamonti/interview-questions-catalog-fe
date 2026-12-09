@@ -26,6 +26,7 @@ const GridCard = ({ question, index, columnCount, animate = false }: Props) => {
   return (
     <Link
       to={{ pathname: `/questions/${question.id}`, search }}
+      state={{ source: "grid" }}
       viewTransition
       className={[styles.card, styles[variant], animate && styles.enter]
         .filter(Boolean)

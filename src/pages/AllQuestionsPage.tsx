@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { trackEvent } from "../analytics/analytics";
 import { useLocation, useNavigate } from "react-router";
 import useQuestions, { GRID_PAGE_SIZE } from "../hooks/useQuestions";
 import useQuestionFilters from "../hooks/useQuestionFilters";
@@ -73,9 +74,10 @@ const AllQuestionsPage = () => {
             type="button"
             className={styles.close}
             aria-label="Back to the list"
-            onClick={() =>
-              navigate({ pathname: "/", search }, { viewTransition: true })
-            }
+            onClick={() => {
+              trackEvent("view_switch", { view: "list" });
+              navigate({ pathname: "/", search }, { viewTransition: true });
+            }}
           >
             <svg
               width="18"
@@ -157,7 +159,10 @@ const AllQuestionsPage = () => {
               pageSize={GRID_PAGE_SIZE}
               isLoading={questions.isFetchingNextPage}
               hasFailed={questions.isFetchNextPageError}
-              onLoadMore={() => questions.fetchNextPage()}
+              onLoadMore={() => {
+                trackEvent("load_more", { view: "grid", loaded: list.length });
+                questions.fetchNextPage();
+              }}
             />
           )}
         </>

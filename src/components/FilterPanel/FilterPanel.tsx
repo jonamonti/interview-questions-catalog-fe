@@ -3,6 +3,7 @@ import useQuestions, { PAGE_SIZE } from "../../hooks/useQuestions";
 import useTags from "../../hooks/useTags";
 import useDifficulties from "../../hooks/useDifficulties";
 import useQuestionFilters, { NO_FILTERS } from "../../hooks/useQuestionFilters";
+import useSearchTracking from "../../analytics/useSearchTracking";
 import SearchBox from "../SearchBox/SearchBox";
 import MatchToggle from "../MatchToggle/MatchToggle";
 import TopicChip from "../TopicChip/TopicChip";
@@ -41,6 +42,12 @@ const FilterPanel = ({ pageSize = PAGE_SIZE }: Props) => {
 
   const total = allQuestions.data?.total;
   const shown = questions.data?.total;
+  // Only a result that belongs to the text now in the box counts as an answer
+  const isAnswerCurrent =
+    questions.isSuccess &&
+    !questions.isPlaceholderData &&
+    !questions.isFetching;
+  useSearchTracking(filters.q, isAnswerCurrent ? shown : undefined);
   const resultLine =
     total === undefined || shown === undefined
       ? ""

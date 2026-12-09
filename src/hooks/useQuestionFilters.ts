@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
 import type { Difficulty, Match, QuestionFilters } from "../api/types";
+import { trackEvent } from "../analytics/analytics";
 
 const DEFAULT_MATCH = "any";
 const DIFFICULTY_ORDER: Difficulty[] = ["easy", "medium", "hard"];
@@ -67,25 +68,52 @@ const useQuestionFilters = () => {
     });
   };
 
-  const toggleTag = (slug: string) =>
-    update({ tags: toggleInList(current.tags, slug) });
-  const toggleDifficulty = (level: Difficulty) =>
-    update({
-      difficulty: DIFFICULTY_ORDER.filter((el) =>
-        el === level
-          ? !current.difficulty.includes(el)
-          : current.difficulty.includes(el),
-      ),
+  // What the filters are after a change, for the `filter_used` event: the
+  // topic slugs and difficulty levels that are selected, and the match mode
+  const trackFilters = (
+    change: "tag" | "difficulty" | "match" | "clear",
+    next: Partial<FilterState>,
+  ) => {
+    const after = { ...current, ...next };
+    trackEvent("filter_used", {
+      change,
+      tags: after.tags.join(","),
+      difficulties: after.difficulty.join(","),
+      match: after.match,
     });
-  const setMatch = (match: Match) => update({ match });
+  };
+
+  const toggleTag = (slug: string) => {
+    const tags = toggleInList(current.tags, slug);
+    update({ tags });
+    trackFilters("tag", { tags });
+  };
+  const toggleDifficulty = (level: Difficulty) => {
+    const difficulty = DIFFICULTY_ORDER.filter((el) =>
+      el === level
+        ? !current.difficulty.includes(el)
+        : current.difficulty.includes(el),
+    );
+    update({ difficulty });
+    trackFilters("difficulty", { difficulty });
+  };
+  const setMatch = (match: Match) => {
+    update({ match });
+    trackFilters("match", { match });
+  };
   const setQuery = (q: string) => update({ q });
   // Always its own history entry (even when it empties the search text), so
   // the back button brings the filters back
-  const clearFilters = () =>
-    update(
-      { tags: [], match: DEFAULT_MATCH, difficulty: [], q: "" },
-      { replace: false },
-    );
+  const clearFilters = () => {
+    const cleared: FilterState = {
+      tags: [],
+      match: DEFAULT_MATCH,
+      difficulty: [],
+      q: "",
+    };
+    update(cleared, { replace: false });
+    trackFilters("clear", cleared);
+  };
   const hasActiveFilters =
     current.tags.length > 0 ||
     current.difficulty.length > 0 ||
