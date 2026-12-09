@@ -36,7 +36,7 @@ visitors who decline.
   bundled module, not an inline snippet, so the CSP needs no `'unsafe-inline'`.
 - **Page views.** The site is a single-page app, so the code pushes a
   `spa_page_view` event to the data layer on every route change, with
-  `page_path`, `page_location` and `page_title`. The location **has the `q`
+  `page_path`, `page_location` and `page_title` (the container uses the last two). The location **has the `q`
   parameter removed** (it is what the visitor searched for); topic, difficulty and
   match filters stay, so a filtered list is its own page view. Typing in the
   search box changes the URL but not the cleaned address, so it does not count
@@ -69,42 +69,78 @@ build with the Preview hosts added on your own machine.
 **1. GA4** (analytics.google.com)
 
 1. Create a property and a **Web** data stream for `https://questions-i-got-asked.dev`.
-   Copy the **Measurement ID** (`G-XXXXXXXXXX`).
-2. In the data stream's **Enhanced measurement**, open the settings (gear) and
-   turn **off** "Page changes based on browser history events". The site sends its
-   own page views; leaving it on would count each one twice.
-3. Admin, Data collection and modification, **Data retention**: set event data
-   retention to **14 months** (the default is 2; the privacy page says 14).
-4. Admin, Data collection: leave **Google signals** off, and do not link Google Ads.
+   The Measurement ID (`G-XXXXXXXXXX`) is at the top right of the stream's page
+   (Admin, Data streams). The "Set up a Google tag" screen that follows only
+   offers a snippet and a **container ID of its own** (`GTM-…`) that Google
+   creates for the stream: ignore both, and do not paste the snippet into the site.
+2. In the stream's **Enhanced measurement**:
+   - Open the **Advanced settings** under **Page views** and **untick "Page
+     changes based on browser history events"**. **This is a separate checkbox**:
+     it stays ticked when the _Page views_ toggle is off, and while it is ticked
+     Google counts every route change itself, so each page view arrives twice
+     (found on 2026-12-09).
+   - Turn **off Site search**. It reads the search parameter in the address (`q`) and
+     sends what the visitor typed.
+   - Form interactions, Video engagement and File downloads do not apply to this
+     site: off. Scrolls and Outbound clicks (which reference links get opened) are
+     kept.
+3. Admin, Data collection and modification, **Data retention**: set **Event data
+   retention to 14 months** (the default is 2, and the privacy page says 14) and
+   save. User data retention is 14 months already. Changes take effect after 24
+   hours.
+4. Admin, Data collection: leave **Google signals** and **User-provided data** off,
+   and do not link Google Ads.
 5. Optional: a data filter for internal traffic, so your own visits are not
    counted.
 
 **2. Tag Manager** (tagmanager.google.com)
 
 1. Create an account and a **Web** container. Copy the container ID (`GTM-XXXXXXX`).
+   It is not the one Google created for the stream in step 1.
 2. Admin, Container settings: tick **Enable consent overview**.
-3. **Variables:** three _Data Layer Variables_, named `page_path`, `page_location`
-   and `page_title` (the Data Layer Variable Name is the same word).
+3. **Variables:** two _Data Layer Variables_, `DLV page_location` and
+   `DLV page_title` (the Data Layer Variable Name is `page_location` and
+   `page_title`).
 4. **Triggers:** one _Custom Event_ with Event name `spa_page_view`.
 5. **Tags:**
    - A **Google tag** with your Measurement ID, trigger _Initialization - All
      Pages_. In its configuration settings add the parameter `send_page_view` =
      `false`, so the tag does not count a page view on its own.
    - A **Google Analytics: GA4 Event** tag: Measurement ID as above, event name
-     `page_view`, event parameters `page_location` = `{{page_location}}` and
-     `page_title` = `{{page_title}}`, trigger the Custom Event from step 4.
-6. Leave the consent settings of both tags on the built-in checks
-   (`analytics_storage`). Do not add `ad_storage` or any ads tag.
+     `page_view`, event parameters `page_location` = `{{DLV page_location}}` and
+     `page_title` = `{{DLV page_title}}`, trigger the Custom Event from step 4.
+6. In both tags, Advanced Settings, Consent Settings: **Require additional
+   consent for tag to fire** with `analytics_storage` only (an extra guard, and the
+   tags then show as "Consent configured" in the consent overview). The built-in
+   checks cannot be removed and stay as they are. Do not add `ad_storage`,
+   `ad_user_data`, `ad_personalization` or any ads tag.
 7. **Submit** (publish) the container.
 
 **3. Cloudflare** (Workers project, Settings, Variables and secrets, **Build**
 section): add `VITE_GTM_ID` = the container ID (plain text, it is public), and
 retry the build.
 
-**4. Check it:** open the site in a normal window, click **Accept**, move around,
-and watch GA4's **Realtime** report: a page view per route, and for a filtered
-list its own address with no `q`. Then decline from `/privacy` and check that the
-cookies are gone (DevTools, Application, Cookies).
+**4. Check it**
+
+- Use a browser **without ad or privacy blockers** (a phone with Safari, for
+  example). A blocker such as Brave Shields, or an extension, stops Google's script
+  without any CSP violation: the requests only fail. When that happens in a
+  desktop browser, test from another one.
+- Open the site, click **Accept**, move around, and watch GA4's **Realtime** report
+  (pick the right property first: the property selector lists every account). Each
+  route is one page view, and a filtered list is its own address with no `q`. Click
+  the `page_view` row and then `page_location` to see the addresses and their
+  counts; they should be **once each**. Realtime only keeps the last 30 minutes, so
+  traffic from an earlier test can mix into the counts.
+- Settings can be read without opening a dashboard. The published container is at
+  `https://www.googletagmanager.com/gtm.js?id=GTM-XXXXXXX` (look for the tags,
+  the measurement ID and the absence of `__html` and `__jsm`, which are Custom HTML
+  and Custom JavaScript). The stream's settings are at
+  `https://www.googletagmanager.com/gtag/destination?id=G-XXXXXXXXXX&l=dataLayer&cx=c`:
+  there must be **no `__ccd_em_page_view`** entry (that is Google's automatic page
+  view) and none for site search.
+- Then decline from `/privacy` and check that the cookies are gone (DevTools,
+  Application, Cookies).
 
 ## What a client project would reuse
 
