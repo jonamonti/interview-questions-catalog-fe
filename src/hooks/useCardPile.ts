@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from "react";
 
-// Space kept below the last full card, and between layers of the pile
+// Space kept below the last full card, and the offset between layers of the pile
 const BOTTOM_GAP = 26;
 const LAYER_GAP = 8;
 const MAX_LAYERS = 3;
@@ -47,6 +47,10 @@ const useCardPile = (
     if (!isEnabled || !list || (!isPhone && !scroller)) return;
 
     const update = () => {
+      // The space between two cards in the list comes from the list's own gap
+      // (`.list` in HomePage.module.css), so it can change without this file.
+      // It is not the same thing as LAYER_GAP, the offset between pile layers.
+      const listGap = parseFloat(getComputedStyle(list).rowGap) || 0;
       const scrollTop = isPhone ? window.scrollY : (scroller?.scrollTop ?? 0);
       const edge = isPhone ? window.innerHeight : (scroller?.clientHeight ?? 0);
       // The scroller's own position in the document, to compare like with like
@@ -68,7 +72,7 @@ const useCardPile = (
           return;
         }
 
-        const depth = (top - limit) / (height + LAYER_GAP);
+        const depth = (top - limit) / (height + listGap);
         const layer = Math.min(depth, MAX_LAYERS);
         card.style.transformOrigin = "50% 100%";
         card.style.transform = `translateY(${limit - top + layer * LAYER_GAP}px) scale(${1 - layer * 0.05})`;
