@@ -1,0 +1,14 @@
+.row {
+  margin: var(--space-4) 0 0;
+  padding: 0 var(--space-1);
+  font-size: 13px;
+}
+
+.link {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  &:hover {
+    color: var(--ink);
+  }
+}

@@ -19,6 +19,7 @@ import InlineError from "../components/InlineError/InlineError";
 import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import FilterPanel from "../components/FilterPanel/FilterPanel";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
+import PrivacyLink from "../components/PrivacyLink/PrivacyLink";
 
 // Matches the CSS transition of `.fadeable` in HomePage.module.css
 const FADE_OUT_MS = 400;
@@ -234,6 +235,7 @@ const HomePage = () => {
             </>
           )}
         </div>
+        <PrivacyLink />
       </aside>
       {(!isPhone || isAnswerMode) && (
         <main ref={panelRef} className={styles.panel} aria-live="polite">

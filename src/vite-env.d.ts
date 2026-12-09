@@ -2,6 +2,8 @@ interface ImportMetaEnv {
   readonly VITE_API_URL: string;
   // Optional: without it, error tracking is off
   readonly VITE_SENTRY_DSN?: string;
+  // Optional: without it, visit counting is off
+  readonly VITE_GTM_ID?: string;
 }
 
 interface ImportMeta {

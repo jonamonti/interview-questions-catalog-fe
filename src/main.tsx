@@ -9,11 +9,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import queryClient from "./api/query-client.ts";
 import ErrorScreen from "./components/ErrorScreen/ErrorScreen.tsx";
 import { initMonitoring } from "./monitoring/sentry.ts";
+import { applyStoredChoice } from "./analytics/consent.ts";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 
 // Before anything renders, so an error during the first render is caught too
 initMonitoring();
+// A visitor who accepted counting on an earlier visit is counted from the start
+applyStoredChoice();
 
 createRoot(document.getElementById("root")!, {
   // React 19 reports errors through these hooks. Errors that an error boundary
