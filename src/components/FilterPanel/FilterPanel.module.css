@@ -106,13 +106,6 @@
   border-radius: 999px;
 }
 
-/* A real chip sits in a line that is 8px taller than the chip (36px), so each
-   row is 44px. The placeholders take the same room: at 36px the panel grew by
-   8px a row when the chips arrived, and everything below moved (INT-65). */
-.skeletonItem {
-  height: 44px;
-}
-
 .topicsError {
   margin: 0;
   padding: 4px 4px 6px;
@@ -153,4 +146,14 @@
 .topicList .chipSkeleton {
   height: 36px;
   border-radius: 999px;
+}
+
+/* The real chips are 44px on a touch screen (a proper tap target), so the
+   placeholders are too. Otherwise the panel grows when the chips arrive and
+   everything below moves (INT-65). */
+@media (pointer: coarse) {
+  .chipList .chipSkeleton,
+  .topicList .chipSkeleton {
+    height: 44px;
+  }
 }
