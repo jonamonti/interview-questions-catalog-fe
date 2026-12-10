@@ -218,6 +218,20 @@ Canvas: "C · Loading". Skeletons have the same shapes as the real content, so n
 - **Header line:** "Loading questions…".
 - **Accessibility:** `aria-busy="true"` on the loading list.
 
+### Cold-start messages (INT-69)
+
+The free server sleeps, and when Cloudflare's cache has also expired the first load can take up to about a minute.
+
+- **When:** nothing is shown for the first 2 seconds (`SLOW_LOAD_MS`), so a normal or cached load has no flash of loading text. After that, phrases are typed until the list arrives.
+- **"Pick a question" only when there is something to pick:** never while the list loads, and not when it is empty. On an error the error state takes over and the phrases stop.
+- **Phrases** (set B), one every 10 seconds counted from when the previous one starts typing; the last one stays until the data arrives, with no loop. They follow time, not the server's real state, so none says the server is up: "Waking up the server…", "It naps when nobody's around. Free tier life.", "Meanwhile, play with the cubes.", "Still stretching. Almost awake.", "Fetching the questions…", "Almost there!".
+- **Typing:** one character every 40–60 ms (random), a blinking caret at the end, same type style and acid highlight as "Pick a question". **Between phrases the old one fades out** (0.4s, the same as the fade between questions) and the next starts typing; no backspace effect. An invisible copy of the whole phrase takes the room, so the box does not grow while typing.
+- **When the data arrives:** the phrase fades out (0.4s), then "Pick a question" appears.
+- **Phones (900px or narrower):** there is no answer panel, so the phrases are typed into the header line, in place of "Loading questions…", with the same delay and timing, without the cubes phrase.
+- **Accessibility:** the typed text is `aria-hidden`; a visually hidden `aria-live="polite"` region gets each whole phrase once. With reduced motion the phrase appears whole (no typing, no caret) and swaps with the same fade.
+- **Cleanup:** every timer is cleared when the phrase changes, the data arrives or the component goes away.
+- **Code:** `components/ColdStartPhrases/`, `hooks/useSlowLoad.ts`.
+
 ### Error states (INT-25)
 
 Canvas: "C · Error: the list didn't load" and "C · Error: one answer, and Load more". Each error appears once, where it happened, with one way to recover.
