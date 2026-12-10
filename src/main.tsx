@@ -1,3 +1,5 @@
+// First, before the router reads the address: takes the utm_ tags off it
+import "./analytics/campaign.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
