@@ -122,10 +122,11 @@ test("the All questions grid opens", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test("the site is served with a Content Security Policy", async ({
-  request,
-}) => {
-  const response = await request.get("/");
+// Read through the browser: Cloudflare answers a bare HTTP client from a
+// datacenter address (GitHub's) with a 403, but not a real browser
+test("the site is served with a Content Security Policy", async ({ page }) => {
+  const response = await page.goto("/");
+  if (!response) throw new Error("no response");
 
   expect(response.status()).toBe(200);
   expect(response.headers()["content-security-policy"]).toContain(
