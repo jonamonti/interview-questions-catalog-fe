@@ -4,14 +4,13 @@ import { expect, test, type Page } from "@playwright/test";
 // press Accept on the visit-counting banner, so Google Analytics stays off and
 // these runs add nothing to the visit numbers.
 
-// Two things Cloudflare adds to every page on its way out, not our code: the
-// bot-detection script that Bot Fight Mode injects inline (JavaScript
-// detections), and the Cloudflare analytics beacon. Our Content Security Policy
-// blocks both, which is right, but the browser reports it as an error. Only
-// these two are ignored; the last test checks that the page has no inline
+// Cloudflare adds a bot-detection script to every page on its way out, inline
+// (Bot Fight Mode, JavaScript detections). It is not our code. Our Content
+// Security Policy blocks it, which is right, but the browser reports it as an
+// error. Only that is ignored (the Cloudflare analytics beacon was turned off
+// on 2026-12-10 and would fail a test if it came back); the last test checks that the page has no inline
 // script of our own, and it accepts only Cloudflare's, by its marker.
 const isCloudflareInjection = (text: string) =>
-  text.includes("static.cloudflareinsights.com") ||
   /inline/.test(text.replace(/[^a-z ]/gi, ""));
 
 // Everything the browser reports as a problem while a test runs: console

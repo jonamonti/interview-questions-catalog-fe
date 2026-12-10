@@ -49,18 +49,17 @@ SMOKE_URL=https://some-preview.workers.dev npm run smoke
 
 ## What it ignores, and why
 
-Cloudflare adds two things to every page on its way out, and our Content
-Security Policy correctly blocks both:
-
-1. an **inline script** from Bot Fight Mode ("JavaScript detections", it
-   contains `__CF$cv$params`), and
-2. the **Cloudflare analytics beacon** (`static.cloudflareinsights.com`).
-
-The browser reports each as a console error. They are not our code and nothing
-breaks, so the tests ignore exactly those two. An inline script of our own would
-still fail: the CSP test accepts only the one with Cloudflare's marker. If you
-turn off JavaScript detections and the analytics beacon in Cloudflare, remove
+Cloudflare adds an **inline script** to every page: the bot detection of Bot Fight
+Mode ("JavaScript detections", it contains `__CF$cv$params`). Our Content
+Security Policy correctly blocks it, and the browser reports that as a console
+error. It is not our code and nothing breaks, so the tests ignore exactly that.
+An inline script of our own would still fail: the CSP test accepts only the one
+with Cloudflare's marker. If you turn off JavaScript detections, remove
 `isCloudflareInjection` from the spec.
+
+The Cloudflare Web Analytics beacon (`static.cloudflareinsights.com`) was turned
+off on 2026-12-10, because GA4 does the counting. It is not ignored: if it comes
+back, a test fails.
 
 Bot Fight Mode did not block the tests when run from a home connection. GitHub's
 servers are a different kind of address, and Cloudflare may treat them as
