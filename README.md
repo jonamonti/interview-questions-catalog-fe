@@ -59,6 +59,7 @@ npm run db:seed    # optional: load dummy questions
 | `npm run typecheck` | Type-check without emitting files    |
 | `npm run lint`      | Lint with ESLint                     |
 | `npm run format`    | Format with Prettier                 |
+| `npm run smoke`     | Smoke tests against the live site    |
 
 ## CI
 
@@ -66,6 +67,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on
 every pull request: `npx prettier --check .`, lint, typecheck and build. If any
 step fails, the check on the pull request turns red. Run the same four commands
 locally before pushing.
+
+A second workflow, `smoke.yml`, tests the live site with a browser after every
+deploy and once a day. See `docs/smoke-test.md`.
 
 ## Editor setup
 

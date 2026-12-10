@@ -50,7 +50,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     define: { __APP_RELEASE__: JSON.stringify(release) },
-    build: { sourcemap: uploadSourceMaps ? "hidden" : false },
+    build: {
+      sourcemap: uploadSourceMaps ? "hidden" : false,
+      // Vite writes files under 4 kB into the CSS as data: addresses. The
+      // policy allows fonts only from this site (font-src 'self'), so a font
+      // written that way is blocked. Fonts always stay separate files.
+      assetsInlineLimit: (file) =>
+        file.endsWith(".woff2") ? false : undefined,
+    },
     plugins: [
       react(),
       {

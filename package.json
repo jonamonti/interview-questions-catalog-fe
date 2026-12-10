@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
+    "smoke": "playwright test",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@sentry/vite-plugin": "^11.23.0",
     "@types/matter-js": "0.20.2",
     "@types/node": "^24.19.4",
