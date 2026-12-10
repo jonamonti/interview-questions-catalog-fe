@@ -61,6 +61,37 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       {
+        // The heading is drawn in Archivo, and the browser only asks for the
+        // font after it has read the CSS. Until it arrives, a wider fallback
+        // font is used, the heading wraps onto more lines, and the page jumps
+        // when the font replaces it (the biggest layout shift on a phone). A
+        // preload asks for the font right away, together with the CSS.
+        name: "preload-main-font",
+        transformIndexHtml: {
+          order: "post",
+          handler: (_html: string, context: { bundle?: object }) => {
+            const font = Object.keys(context.bundle ?? {}).find((file) =>
+              /archivo-latin-wdth-normal-.*\.woff2$/.test(file),
+            );
+            return font
+              ? [
+                  {
+                    tag: "link",
+                    attrs: {
+                      rel: "preload",
+                      as: "font",
+                      type: "font/woff2",
+                      crossorigin: "",
+                      href: `/${font}`,
+                    },
+                    injectTo: "head" as const,
+                  },
+                ]
+              : [];
+          },
+        },
+      },
+      {
         name: "site-url-in-html",
         transformIndexHtml: (html: string) =>
           html.replaceAll("%SITE_URL%", siteUrl),

@@ -142,6 +142,17 @@ const FilterPanel = ({ pageSize = PAGE_SIZE }: Props) => {
               ))}
         </ul>
       )}
+      {/* The same room as the real row, so the list below does not jump down
+          when the numbers arrive */}
+      {difficulties.isPending && (
+        <ul className={styles.chipList} aria-hidden="true">
+          {[100, 122, 86].map((width) => (
+            <li key={width}>
+              <Skeleton style={{ width }} className={styles.chipSkeleton} />
+            </li>
+          ))}
+        </ul>
+      )}
       {difficulties.data && (
         <ul className={styles.chipList} aria-label="Difficulty">
           {difficulties.data.list.map((item) => (

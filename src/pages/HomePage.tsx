@@ -131,8 +131,12 @@ const HomePage = () => {
     !questions.isPlaceholderData;
 
   return (
-    <div className={styles.shell}>
-      <aside ref={sidebarRef} className={styles.sidebar}>
+    <main className={styles.shell}>
+      <section
+        ref={sidebarRef}
+        className={styles.sidebar}
+        aria-label="Questions"
+      >
         <header className={styles.header}>
           <div className={styles.topRow}>
             <PillButton
@@ -284,9 +288,14 @@ const HomePage = () => {
           )}
         </div>
         <PrivacyLink />
-      </aside>
+      </section>
       {(!isPhone || isAnswerMode) && (
-        <main ref={panelRef} className={styles.panel} aria-live="polite">
+        <section
+          ref={panelRef}
+          className={styles.panel}
+          aria-label="Answer"
+          aria-live="polite"
+        >
           <div
             className={[styles.panelContent, styles.fadeable].join(" ")}
             data-swapping={isSwapping ? "true" : undefined}
@@ -297,9 +306,9 @@ const HomePage = () => {
               <QuestionDetail rawId={shownRaw} />
             )}
           </div>
-        </main>
+        </section>
       )}
-    </div>
+    </main>
   );
 };
 

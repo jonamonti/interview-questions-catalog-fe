@@ -232,6 +232,15 @@ The free server sleeps, and when Cloudflare's cache has also expired the first l
 - **Cleanup:** every timer is cleared when the phrase changes, the data arrives or the component goes away.
 - **Code:** `components/ColdStartPhrases/`, `hooks/useSlowLoad.ts`.
 
+### Layout stability and landmarks (INT-65, INT-66)
+
+Measured with Lighthouse and axe on the live site on 2026-12-10, then fixed.
+
+- **No jump while loading (INT-65).** On a phone the page moved by 0.33 (anything under 0.1 is good), mostly because the heading was first drawn in a wider fallback font, wrapped onto more lines, and shrank when Archivo arrived. The build now adds `<link rel="preload">` for the Latin Archivo file (`preload-main-font` in `vite.config.ts`), so the font arrives with the CSS. The filter panel also shows three skeleton pills for the difficulty row while it loads, so the list does not move down when the row appears. Measured on a throttled connection: phone 0.16–0.56 → 0.06, desktop 0.08 → 0.01.
+- **One `<main>` per page (INT-66).** The home page is one `<main>` holding two labelled sections ("Questions" and "Answer"); the grid page is a `<main>`. The sidebar is not an `aside` and the panel is not a `main` any more, because on a phone the list view has no panel, and changing the element type between the list and the answer would rebuild the header and lose the fade.
+- **Tables** in an answer are named by place ("Table 2 of 4, scrolls sideways") when there are several, so no two landmarks share a name (`rehypeNumberTables`). **Code blocks** are focusable (`tabIndex=0`, named "<language> code") so a keyboard user can scroll a long line sideways.
+- **Known axe finding, left as designed:** `target-size` on the question cards in the pile at the bottom of the list. The cards are large (about 340 × 90 px); axe reports them because the next card, scaled and shifted by the pile (INT-39), covers most of them. The cards deeper in the pile have `pointer-events: none`. Ignore this rule for the cards when axe runs in CI.
+
 ### Error states (INT-25)
 
 Canvas: "C · Error: the list didn't load" and "C · Error: one answer, and Load more". Each error appears once, where it happened, with one way to recover.

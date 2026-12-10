@@ -5,13 +5,14 @@ import rehypeHighlight from "rehype-highlight";
 import CodeBlock from "../CodeBlock/CodeBlock";
 import ExternalLink from "../ExternalLink/ExternalLink";
 import MarkdownTable from "../MarkdownTable/MarkdownTable";
+import rehypeNumberTables from "./rehypeNumberTables";
 
 type Props = {
   markdown: string;
 };
 
 const remarkPlugins = [remarkGfm];
-const rehypePlugins = [rehypeHighlight];
+const rehypePlugins = [rehypeHighlight, rehypeNumberTables];
 const components = {
   pre: CodeBlock,
   a: ExternalLink,
