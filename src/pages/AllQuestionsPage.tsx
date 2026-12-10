@@ -65,7 +65,7 @@ const AllQuestionsPage = () => {
     !questions.isPlaceholderData;
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <header className={styles.bar}>
         <h1 className={styles.title}>All questions</h1>
         <div className={styles.barRight}>
@@ -168,7 +168,7 @@ const AllQuestionsPage = () => {
         </>
       )}
       <PrivacyLink />
-    </div>
+    </main>
   );
 };
 

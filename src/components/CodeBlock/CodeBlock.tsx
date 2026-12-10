@@ -20,7 +20,15 @@ const CodeBlock = (props: Props) => {
       {language && (
         <figcaption className={styles.language}>{language}</figcaption>
       )}
-      <pre>{props.children}</pre>
+      {/* On a narrow screen a long line scrolls sideways. Without a tab stop,
+          a keyboard user cannot scroll it; the name tells what they land on. */}
+      <pre
+        tabIndex={0}
+        role="group"
+        aria-label={language ? `${language} code` : "Code"}
+      >
+        {props.children}
+      </pre>
     </figure>
   );
 };

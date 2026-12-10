@@ -48,7 +48,7 @@ const watchProblems = (page: Page) => {
 // The question cards in the list (not the topic or difficulty chips, which sit
 // in lists that have a label)
 const cards = (page: Page) =>
-  page.locator("aside ul:not([aria-label]) > li > button");
+  page.locator('[aria-label="Questions"] ul:not([aria-label]) > li > button');
 
 test("the home page loads question cards from the API", async ({ page }) => {
   const problems = watchProblems(page);
@@ -60,7 +60,9 @@ test("the home page loads question cards from the API", async ({ page }) => {
     "Questions",
   );
   // The status line shows the total only after the API answered
-  await expect(page.locator("aside p").first()).toContainText(/\d+ questions/);
+  await expect(
+    page.locator('[aria-label="Questions"] p').first(),
+  ).toContainText(/\d+ questions/);
   await expect(cards(page).first()).toBeVisible();
   expect(await cards(page).count()).toBeGreaterThan(1);
   expect(problems).toEqual([]);
@@ -75,15 +77,14 @@ test("opening a question shows its answer, and the address works on its own", as
   await cards(page).first().click();
 
   await expect(page).toHaveURL(/\/questions\/\d+/);
-  await expect(page.locator("main article")).toBeVisible();
+  await expect(page.locator("article")).toBeVisible();
   // textContent, because the style shows titles in capitals
-  const title =
-    (await page.locator("main article h2").first().textContent()) ?? "";
+  const title = (await page.locator("article h2").first().textContent()) ?? "";
   expect(title).not.toBe("");
 
   // A shared link: the address opens the same question on a fresh load
   await page.reload();
-  await expect(page.locator("main article h2").first()).toHaveText(title);
+  await expect(page.locator("article h2").first()).toHaveText(title);
   expect(problems).toEqual([]);
 });
 
