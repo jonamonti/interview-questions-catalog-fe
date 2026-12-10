@@ -31,7 +31,10 @@ jobs:
       (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
       github.event.check_run.conclusion == 'success' &&
       github.event.check_run.check_suite.head_branch == 'main')
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: when GitHub moved "latest" to Ubuntu 26.04,
+    # Playwright could not install its browser dependencies there (2026-12-10)
+    # and the job failed before any test ran.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
