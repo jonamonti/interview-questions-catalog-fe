@@ -126,7 +126,7 @@ const FilterPanel = ({ pageSize = PAGE_SIZE }: Props) => {
         >
           {tags.isPending
             ? [70, 56, 84, 62, 90, 52, 76, 66].map((width, index) => (
-                <li key={index} className={styles.skeletonItem}>
+                <li key={index}>
                   <Skeleton style={{ width }} className={styles.chipSkeleton} />
                 </li>
               ))
@@ -147,7 +147,7 @@ const FilterPanel = ({ pageSize = PAGE_SIZE }: Props) => {
       {difficulties.isPending && (
         <ul className={styles.chipList} aria-hidden="true">
           {[100, 122, 86].map((width) => (
-            <li key={width} className={styles.skeletonItem}>
+            <li key={width}>
               <Skeleton style={{ width }} className={styles.chipSkeleton} />
             </li>
           ))}
