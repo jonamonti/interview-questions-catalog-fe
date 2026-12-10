@@ -220,5 +220,7 @@ of the grid; it is also where a visitor can change their answer.
 
 Besides pages it sends six product events (which question opens and from where, searches with how many results they found, filters, view and theme switches, load more); they are listed in the same document and on the privacy page.
 
+Links to the site that you share (LinkedIn, the CV, GitHub, messages) are tagged with `utm_` values so the visits can be told apart: the convention and the ready links are in [`docs/utm-links.md`](docs/utm-links.md).
+
 The decision, how it works, the CSP hosts (and what not to put in the Tag Manager
 container) and the Google setup steps are in [`docs/analytics.md`](docs/analytics.md).

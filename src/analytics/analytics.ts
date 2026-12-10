@@ -6,6 +6,8 @@
 // It is off in development and in any build without VITE_GTM_ID, so local work
 // and the CI build send nothing.
 
+import { takeLandingCampaign, withCampaign } from "./campaign";
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -97,10 +99,13 @@ export const trackPageView = (pathname: string, search: string) => {
   const location = cleanLocation(pathname, search);
   if (location === lastLocation) return;
   lastLocation = location;
+  // The campaign tags of the landing address go on the first page view that is
+  // really sent, and only on that one (INT-68)
+  const campaign = takeLandingCampaign();
   window.dataLayer?.push({
     event: "spa_page_view",
     page_path: pathname,
-    page_location: `${window.location.origin}${location}`,
+    page_location: `${window.location.origin}${campaign ? withCampaign(location, campaign) : location}`,
     page_title: document.title,
   });
 };
