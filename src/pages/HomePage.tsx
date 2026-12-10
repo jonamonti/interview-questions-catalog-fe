@@ -21,6 +21,9 @@ import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import FilterPanel from "../components/FilterPanel/FilterPanel";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
 import PrivacyLink from "../components/PrivacyLink/PrivacyLink";
+import ColdStartPhrases from "../components/ColdStartPhrases/ColdStartPhrases";
+import { PHONE_PHRASES } from "../components/ColdStartPhrases/phrases";
+import useSlowLoad from "../hooks/useSlowLoad";
 
 // Matches the CSS transition of `.fadeable` in HomePage.module.css
 const FADE_OUT_MS = 400;
@@ -34,6 +37,9 @@ const HomePage = () => {
   // With no filters selected, this is the same query as `questions`.
   const allQuestions = useQuestions(NO_FILTERS);
   const tags = useTags();
+  // On a phone the cold-start phrases are typed into the header line (on wider
+  // screens they are in the answer panel)
+  const isSlowLoad = useSlowLoad(allQuestions.isPending);
   const { id: rawId } = useParams();
   const selectedId = parseQuestionId(rawId);
   const navigate = useNavigate();
@@ -152,6 +158,10 @@ const HomePage = () => {
             </p>
           ) : allQuestions.data === undefined && allQuestions.isError ? (
             <p className={styles.statusLine}>Questions didn't load</p>
+          ) : isPhone && isSlowLoad ? (
+            <p className={styles.statusLine}>
+              <ColdStartPhrases phrases={PHONE_PHRASES} />
+            </p>
           ) : allQuestions.isPending && allQuestions.failureCount > 0 ? (
             <p className={styles.statusLine}>
               Waking up the server, this can take a minute…
