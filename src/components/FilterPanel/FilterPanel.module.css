@@ -106,6 +106,13 @@
   border-radius: 999px;
 }
 
+/* A real chip sits in a line that is 8px taller than the chip (36px), so each
+   row is 44px. The placeholders take the same room: at 36px the panel grew by
+   8px a row when the chips arrived, and everything below moved (INT-65). */
+.skeletonItem {
+  height: 44px;
+}
+
 .topicsError {
   margin: 0;
   padding: 4px 4px 6px;
