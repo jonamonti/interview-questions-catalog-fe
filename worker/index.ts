@@ -223,124 +223,138 @@ const page = (
   return new Response(body.body, { status, headers });
 };
 
-export default {
-  async fetch(request, env, context): Promise<Response> {
-    const url = new URL(request.url);
+// If anything in the Worker throws, the visitor still gets the page: the plain
+// static file, as if the Worker were not there. A bug here must never take the
+// site down.
+const handle = async (
+  request: Request,
+  env: Env,
+  context: ExecutionContext,
+): Promise<Response> => {
+  const url = new URL(request.url);
 
-    // The old address: one permanent move to the domain, same path
-    if (url.hostname === OLD_HOST)
-      return Response.redirect(
-        `${env.SITE_URL}${url.pathname}${url.search}`,
-        301,
+  // The old address: one permanent move to the domain, same path
+  if (url.hostname === OLD_HOST)
+    return Response.redirect(
+      `${env.SITE_URL}${url.pathname}${url.search}`,
+      301,
+    );
+
+  if (request.method !== "GET" && request.method !== "HEAD")
+    return env.ASSETS.fetch(request);
+
+  const route = parseRoute(url.pathname);
+  // Preview deploys have other hosts: they must not be found on Google
+  const isOtherHost = url.host !== new URL(env.SITE_URL).host;
+
+  switch (route.kind) {
+    case "asset": {
+      const file = await env.ASSETS.fetch(request);
+      // A file that does not exist gets the app's page from the single-page
+      // fallback with a 200: a real 404 tells crawlers (and scanners) it is not there
+      if (file.headers.get("content-type")?.startsWith("text/html"))
+        return page(file, env.SITE_URL, undefined, 404, true);
+      return file;
+    }
+    case "robots":
+      return textResponse(
+        robotsTxt(env.SITE_URL),
+        "text/plain; charset=utf-8",
+        3600,
       );
-
-    if (request.method !== "GET" && request.method !== "HEAD")
-      return env.ASSETS.fetch(request);
-
-    const route = parseRoute(url.pathname);
-    // Preview deploys have other hosts: they must not be found on Google
-    const isOtherHost = url.host !== new URL(env.SITE_URL).host;
-
-    switch (route.kind) {
-      case "asset": {
-        const file = await env.ASSETS.fetch(request);
-        // A file that does not exist gets the app's page from the single-page
-        // fallback with a 200: a real 404 tells crawlers (and scanners) it is not there
-        if (file.headers.get("content-type")?.startsWith("text/html"))
-          return page(file, env.SITE_URL, undefined, 404, true);
-        return file;
-      }
-      case "robots":
-        return textResponse(
-          robotsTxt(env.SITE_URL),
-          "text/plain; charset=utf-8",
-          3600,
-        );
-      case "sitemap":
-        return serveSitemap(env, request, context);
-      case "home":
-        return page(
-          await fetchShell(request, env),
-          env.SITE_URL,
-          {
-            title: HOME_TITLE,
-            description: HOME_DESCRIPTION,
-            path: "/",
-          },
-          200,
-          isOtherHost,
-        );
-      case "all":
-        return page(
-          await fetchShell(request, env),
-          env.SITE_URL,
-          ALL_META,
-          200,
-          isOtherHost,
-        );
-      case "privacy":
-        return page(
-          await fetchShell(request, env),
-          env.SITE_URL,
-          PRIVACY_META,
-          200,
-          isOtherHost,
-        );
-      case "hidden":
-        return page(
-          await fetchShell(request, env),
-          env.SITE_URL,
-          undefined,
-          200,
-          true,
-        );
-      case "unknown":
-        // The app shows its own "not found" page; crawlers get the 404
-        return page(
-          await fetchShell(request, env),
-          env.SITE_URL,
-          { title: titleFor("Page not found"), path: url.pathname },
-          404,
-          true,
-        );
-      case "question": {
-        const [shell, question] = await Promise.all([
-          fetchShell(request, env),
-          fetchQuestion(env, route.id),
-        ]);
-        if (question === "missing")
-          return page(
-            shell,
-            env.SITE_URL,
-            { title: titleFor("Question not found"), path: url.pathname },
-            404,
-            true,
-          );
-        // The API is down or slow: the normal page and the generic text, but its
-        // own canonical address, so Google does not fold it into the home page
-        if (question === "error")
-          return page(
-            shell,
-            env.SITE_URL,
-            { path: `/questions/${route.id}` },
-            200,
-            isOtherHost,
-          );
+    case "sitemap":
+      return serveSitemap(env, request, context);
+    case "home":
+      return page(
+        await fetchShell(request, env),
+        env.SITE_URL,
+        {
+          title: HOME_TITLE,
+          description: HOME_DESCRIPTION,
+          path: "/",
+        },
+        200,
+        isOtherHost,
+      );
+    case "all":
+      return page(
+        await fetchShell(request, env),
+        env.SITE_URL,
+        ALL_META,
+        200,
+        isOtherHost,
+      );
+    case "privacy":
+      return page(
+        await fetchShell(request, env),
+        env.SITE_URL,
+        PRIVACY_META,
+        200,
+        isOtherHost,
+      );
+    case "hidden":
+      return page(
+        await fetchShell(request, env),
+        env.SITE_URL,
+        undefined,
+        200,
+        true,
+      );
+    case "unknown":
+      // The app shows its own "not found" page; crawlers get the 404
+      return page(
+        await fetchShell(request, env),
+        env.SITE_URL,
+        { title: titleFor("Page not found"), path: url.pathname },
+        404,
+        true,
+      );
+    case "question": {
+      const [shell, question] = await Promise.all([
+        fetchShell(request, env),
+        fetchQuestion(env, route.id),
+      ]);
+      if (question === "missing")
         return page(
           shell,
           env.SITE_URL,
-          {
-            title: titleFor(question.title),
-            description: descriptionFrom(
-              question.lead || question.preview || "",
-            ),
-            path: `/questions/${route.id}`,
-            type: "article",
-          },
+          { title: titleFor("Question not found"), path: url.pathname },
+          404,
+          true,
+        );
+      // The API is down or slow: the normal page and the generic text, but its
+      // own canonical address, so Google does not fold it into the home page
+      if (question === "error")
+        return page(
+          shell,
+          env.SITE_URL,
+          { path: `/questions/${route.id}` },
           200,
           isOtherHost,
         );
-      }
+      return page(
+        shell,
+        env.SITE_URL,
+        {
+          title: titleFor(question.title),
+          description: descriptionFrom(question.lead || question.preview || ""),
+          path: `/questions/${route.id}`,
+          type: "article",
+        },
+        200,
+        isOtherHost,
+      );
+    }
+  }
+};
+
+export default {
+  async fetch(request, env, context): Promise<Response> {
+    try {
+      return await handle(request, env, context);
+    } catch (error) {
+      console.error("worker failed, serving the static file", error);
+      return env.ASSETS.fetch(request);
     }
   },
 } satisfies ExportedHandler<Env>;
