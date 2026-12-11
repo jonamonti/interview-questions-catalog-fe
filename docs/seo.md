@@ -49,6 +49,33 @@ They are the same as the `VITE_SITE_URL` and `VITE_API_URL` build variables in
 Cloudflare: change both places if the domain or the API address changes. The old
 host is a constant at the top of `worker/index.ts`.
 
+## The Worker's secret (`ORIGIN_SECRET`)
+
+The API only answers calls that carry the origin secret (`x-origin-secret`, see
+the backend's `docs/production-security.md`). Cloudflare adds it to calls that
+come in from the internet, but **not** to a call made by a Worker: right after
+INT-63 went live, question pages had the generic text and `sitemap.xml` a 503,
+and `curl -I` showed `x-seo-api: 403`. So the Worker adds the header itself
+(`worker/api-headers.ts`), from a **Worker secret**:
+
+1. Cloudflare, Workers & Pages, this Worker, Settings, **Variables and secrets**,
+   Add, type **Secret**, name `ORIGIN_SECRET`, value the same as the API's
+   `ORIGIN_SECRET` on Render. Deploy.
+2. Never put the value in a file or in a chat. A secret survives deploys (the
+   `vars` in `wrangler.jsonc` are only the plain ones).
+3. Check: `curl -I https://questions-i-got-asked.dev/questions/32` has no
+   `x-seo-api` header, and the page has the question's own title. If the secret
+   is wrong or missing, the header says `403` again.
+
+Locally, put it in a `.dev.vars` file (git-ignored) as `ORIGIN_SECRET=...`.
+
+## Why a page may have the generic text
+
+`x-seo-api` on a page or on the sitemap's 503 says why the Worker could not read
+the API: a status (`403` is the secret, `404` is a missing question), `timeout`,
+`network`, `no-title`, `bad-json` or `no-list`. `cf-mitigated` after the status
+means a Cloudflare challenge.
+
 ## Tests
 
 - `npm test`: unit tests of the routes, the robots and sitemap text, and the

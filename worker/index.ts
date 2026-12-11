@@ -8,6 +8,7 @@
 //
 // No script is added to the page: it only changes text and attributes, so the
 // Content Security Policy in public/_headers stays as it is.
+import { apiHeaders } from "./api-headers.ts";
 import {
   ALL_DESCRIPTION,
   descriptionFrom,
@@ -28,6 +29,8 @@ type Env = {
   // The domain the site lives at, and the API it reads from (wrangler.jsonc)
   SITE_URL: string;
   API_URL: string;
+  // A Worker secret, set in Cloudflare (worker/api-headers.ts); not in any file
+  ORIGIN_SECRET?: string;
 };
 
 // The old address (INT-59). Only this exact host is redirected: the preview
@@ -88,7 +91,7 @@ const fetchApi = async (
 ): Promise<Response | Failure> => {
   try {
     return await fetch(`${env.API_URL}/api${path}`, {
-      headers: { accept: "application/json" },
+      headers: apiHeaders(env.ORIGIN_SECRET),
       signal: AbortSignal.timeout(API_TIMEOUT_MS),
       // Errors are not kept
       cf: { cacheTtlByStatus: { "200-299": ttl, "404": 60, "500-599": 0 } },

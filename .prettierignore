@@ -3,3 +3,5 @@ node_modules
 package-lock.jsonplaywright-report
 test-results
 .wrangler
+.dev.vars
+.dev.vars.*
