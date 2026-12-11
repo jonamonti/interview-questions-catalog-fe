@@ -68,10 +68,24 @@ type ApiQuestion = {
   updatedAt?: string;
 };
 
-// "missing" is a real 404 from the API; "error" is anything else (it is down,
-// it is slow). A missing question is a 404 page; on an error the visitor still
-// gets the normal page.
-const fetchApi = async (env: Env, path: string, ttl: number) => {
+// What the API call came to, for the `x-seo-api` header of a page served
+// without its question ("403", "timeout", ...): the one way to see from outside
+// why the generic text was served. A status number and a word, nothing else.
+type Failure = { failed: string };
+
+const describeFailure = (response: Response) => {
+  const mitigated = response.headers.get("cf-mitigated");
+  return `${response.status}${mitigated ? ` ${mitigated}` : ""}`;
+};
+
+// A real 404 from the API means "missing" (a 404 page). Anything else that is
+// not a good answer (it is down, it is slow, it refuses the call) is a failure:
+// the visitor still gets the normal page.
+const fetchApi = async (
+  env: Env,
+  path: string,
+  ttl: number,
+): Promise<Response | Failure> => {
   try {
     return await fetch(`${env.API_URL}/api${path}`, {
       headers: { accept: "application/json" },
@@ -79,31 +93,36 @@ const fetchApi = async (env: Env, path: string, ttl: number) => {
       // Errors are not kept
       cf: { cacheTtlByStatus: { "200-299": ttl, "404": 60, "500-599": 0 } },
     });
-  } catch {
-    return undefined;
+  } catch (error) {
+    return {
+      failed:
+        error instanceof Error && error.name === "TimeoutError"
+          ? "timeout"
+          : "network",
+    };
   }
 };
 
 const fetchQuestion = async (
   env: Env,
   id: number,
-): Promise<ApiQuestion | "missing" | "error"> => {
+): Promise<ApiQuestion | "missing" | Failure> => {
   const response = await fetchApi(env, `/questions/${id}`, 300);
-  if (!response) return "error";
+  if ("failed" in response) return response;
   if (response.status === 404) return "missing";
-  if (!response.ok) return "error";
+  if (!response.ok) return { failed: describeFailure(response) };
   try {
     const body = (await response.json()) as { data?: ApiQuestion };
-    return body.data?.title ? body.data : "error";
+    return body.data?.title ? body.data : { failed: "no-title" };
   } catch {
-    return "error";
+    return { failed: "bad-json" };
   }
 };
 
 // Every question, 100 at a time (the most the API gives)
 const listQuestions = async (
   env: Env,
-): Promise<SitemapQuestion[] | undefined> => {
+): Promise<SitemapQuestion[] | Failure> => {
   const questions: SitemapQuestion[] = [];
   for (let page = 1; page <= 50; page += 1) {
     const response = await fetchApi(
@@ -111,7 +130,8 @@ const listQuestions = async (
       `/questions?limit=${API_PAGE_SIZE}&page=${page}`,
       300,
     );
-    if (!response?.ok) return undefined;
+    if ("failed" in response) return response;
+    if (!response.ok) return { failed: describeFailure(response) };
     try {
       const body = (await response.json()) as {
         data?: {
@@ -120,11 +140,11 @@ const listQuestions = async (
         };
       };
       const list = body.data?.list;
-      if (!list) return undefined;
+      if (!list) return { failed: "no-list" };
       questions.push(...list.map(({ id, updatedAt }) => ({ id, updatedAt })));
       if (page >= (body.data?.pagination?.totalPages ?? 1)) return questions;
     } catch {
-      return undefined;
+      return { failed: "bad-json" };
     }
   }
   return questions;
@@ -151,11 +171,17 @@ const serveSitemap = async (
   if (kept) return kept;
 
   const questions = await listQuestions(env);
-  if (!questions)
+  if ("failed" in questions) {
+    console.error("sitemap: the API call failed", questions.failed);
     return new Response("The question list is not available. Try again soon.", {
       status: 503,
-      headers: { "retry-after": "300", "content-type": "text/plain" },
+      headers: {
+        "retry-after": "300",
+        "content-type": "text/plain",
+        "x-seo-api": questions.failed,
+      },
     });
+  }
 
   const response = textResponse(
     sitemapXml(env.SITE_URL, questions),
@@ -213,6 +239,8 @@ const page = (
   meta: PageMeta | undefined,
   status: number,
   noindex: boolean,
+  // Why the generic text was served (see Failure); empty when all went well
+  apiNote = "",
 ) => {
   const body = meta ? rewrite(shell, siteUrl, meta) : shell;
   const headers = new Headers(shell.headers);
@@ -220,6 +248,7 @@ const page = (
   headers.delete("etag");
   headers.delete("content-length");
   if (noindex) headers.set("x-robots-tag", "noindex");
+  if (apiNote) headers.set("x-seo-api", apiNote);
   return new Response(body.body, { status, headers });
 };
 
@@ -324,14 +353,17 @@ const handle = async (
         );
       // The API is down or slow: the normal page and the generic text, but its
       // own canonical address, so Google does not fold it into the home page
-      if (question === "error")
+      if (typeof question === "object" && "failed" in question) {
+        console.error("question page: the API call failed", question.failed);
         return page(
           shell,
           env.SITE_URL,
           { path: `/questions/${route.id}` },
           200,
           isOtherHost,
+          question.failed,
         );
+      }
       return page(
         shell,
         env.SITE_URL,
