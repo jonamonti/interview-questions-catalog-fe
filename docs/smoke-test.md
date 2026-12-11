@@ -15,6 +15,11 @@ CORS mistake would otherwise be found by a visitor. It is a few
 | All questions grid      | The grid opens and lists links to questions                                      |
 | Content Security Policy | The header is served, and the page has no inline script of our own               |
 
+A second group (INT-63, `docs/seo.md`) checks what search engines and chat apps
+read: `robots.txt`, `sitemap.xml`, a question's own title and canonical link in
+the raw HTML, a real 404 for addresses that are not pages, and the permanent
+redirect of the old workers.dev address.
+
 Every browser test also fails on **any console error, uncaught error, failed
 request or Content Security Policy violation**. That is how a wrong API address
 or a blocked font is found.

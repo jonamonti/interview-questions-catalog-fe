@@ -143,3 +143,86 @@ test("the site is served with a Content Security Policy", async ({ page }) => {
     .filter((code) => !code.includes("__CF$cv$params"));
   expect(inlineScripts).toEqual([]);
 });
+
+// INT-63: what search engines and chat apps read. All through the browser's own
+// requests, which Cloudflare lets through (it answers a bare HTTP client from a
+// datacenter address with a 403).
+test.describe("search engines and share previews", () => {
+  test("robots.txt allows the site and points to the sitemap", async ({
+    page,
+  }) => {
+    const response = await page.goto("/robots.txt");
+
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()["content-type"]).toContain("text/plain");
+    const text = (await response?.text()) ?? "";
+    expect(text).toMatch(/^Allow: \/$/m);
+    expect(text).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
+  });
+
+  test("sitemap.xml lists the questions", async ({ page }) => {
+    const response = await page.goto("/sitemap.xml");
+
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()["content-type"]).toContain("xml");
+    const xml = (await response?.text()) ?? "";
+    expect(xml.startsWith("<?xml")).toBe(true);
+    expect(
+      xml.match(/<loc>[^<]*\/questions\/\d+<\/loc>/g)?.length,
+    ).toBeGreaterThan(1);
+  });
+
+  test("a question address has its own title, description and canonical link", async ({
+    page,
+  }) => {
+    // The first question in the sitemap, whatever its id is
+    const sitemap = await page.goto("/sitemap.xml");
+    const id = /\/questions\/(\d+)<\/loc>/.exec(
+      (await sitemap?.text()) ?? "",
+    )?.[1];
+    expect(id).toBeTruthy();
+
+    const response = await page.goto(`/questions/${id}`);
+    const html = (await response?.text()) ?? "";
+
+    expect(response?.status()).toBe(200);
+    // The raw HTML, before the app runs: what a crawler or a chat app reads
+    expect(html).toMatch(/<title>[^<]+ · Questions I got asked<\/title>/);
+    expect(html).toContain(`<link rel="canonical" href="`);
+    expect(html).toMatch(
+      new RegExp(`<link rel="canonical" href="[^"]*/questions/${id}"`),
+    );
+    expect(html).toMatch(
+      /<meta property="og:title" content="[^"]+ · Questions I got asked"/,
+    );
+    expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
+  });
+
+  test("an address that is not a page is a real 404", async ({ page }) => {
+    const missing = await page.goto("/questions/2147483000");
+    const unknown = await page.goto("/this-is-not-a-page");
+
+    expect(missing?.status()).toBe(404);
+    expect(unknown?.status()).toBe(404);
+  });
+
+  test("the old workers.dev address moves to the domain for good", async ({
+    page,
+  }) => {
+    const response = await page.goto(
+      "https://interview-questions-catalog.jonathanmonti.workers.dev/all",
+    );
+
+    // Playwright followed the redirect: it ended on the domain, and the first
+    // answer was a permanent redirect
+    expect(page.url()).toMatch(/^https:\/\/questions-i-got-asked\.dev\/all/);
+    expect(response?.request().redirectedFrom()).not.toBeNull();
+    expect(
+      await response
+        ?.request()
+        .redirectedFrom()
+        ?.response()
+        .then((r) => r?.status()),
+    ).toBe(301);
+  });
+});

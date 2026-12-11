@@ -32,8 +32,8 @@ There is no bug bounty.
 
 ## What is in scope
 
-- The site (`https://questions-i-got-asked.dev`, also reachable at the old
-  `https://interview-questions-catalog.jonathanmonti.workers.dev`) and
+- The site (`https://questions-i-got-asked.dev`, the old
+  `https://interview-questions-catalog.jonathanmonti.workers.dev` redirects to it) and
   its code in this repository: cross-site scripting, a way around the Content
   Security Policy, a missing or wrong security header, something that makes a
   visitor's browser contact another site, and similar.

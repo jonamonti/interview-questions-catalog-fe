@@ -9,6 +9,9 @@
     },
     {
       "path": "./tsconfig.smoke.json"
+    },
+    {
+      "path": "./tsconfig.worker.json"
     }
   ]
 }

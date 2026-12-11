@@ -51,20 +51,22 @@ npm run db:seed    # optional: load dummy questions
 
 ## Scripts
 
-| Command             | What it does                         |
-| ------------------- | ------------------------------------ |
-| `npm run dev`       | Start the dev server with hot reload |
-| `npm run build`     | Type-check and build to `dist/`      |
-| `npm run preview`   | Serve the production build locally   |
-| `npm run typecheck` | Type-check without emitting files    |
-| `npm run lint`      | Lint with ESLint                     |
-| `npm run format`    | Format with Prettier                 |
-| `npm run smoke`     | Smoke tests against the live site    |
+| Command             | What it does                          |
+| ------------------- | ------------------------------------- |
+| `npm run dev`       | Start the dev server with hot reload  |
+| `npm run build`     | Type-check and build to `dist/`       |
+| `npm run preview`   | Serve the production build locally    |
+| `npm run typecheck` | Type-check without emitting files     |
+| `npm run lint`      | Lint with ESLint                      |
+| `npm run format`    | Format with Prettier                  |
+| `npm run smoke`     | Smoke tests against the live site     |
+| `npm test`          | Unit tests (the Worker and the texts) |
 
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on
-every pull request: `npx prettier --check .`, lint, typecheck and build. If any
+every pull request: `npx prettier --check .`, the unit tests, lint, typecheck and
+build. If any
 step fails, the check on the pull request turns red. Run the same four commands
 locally before pushing.
 
@@ -111,6 +113,13 @@ site, which comes from `VITE_SITE_URL` at build time (see `vite.config.ts`), so
 changing the domain is one build variable (done for INT-59). The tab icon is
 `public/favicon.svg` (with a 32px PNG fallback), and `public/apple-touch-icon.png`
 is the 180px icon for a phone's home screen.
+
+## Search engines and share previews
+
+A Worker (`worker/index.ts`) gives each question its own title, description and
+canonical link in the HTML, serves `robots.txt` and `sitemap.xml`, answers real
+404s and redirects the old workers.dev address to the domain. See
+`docs/seo.md`. Run the unit tests with `npm test`.
 
 ## Security
 

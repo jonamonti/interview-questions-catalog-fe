@@ -3,12 +3,15 @@ import { isAnalyticsConfigured } from "../analytics/analytics";
 import { setChoice } from "../analytics/consent";
 import useConsent from "../analytics/useConsent";
 import PillButton from "../components/PillButton/PillButton";
+import usePageMeta from "../hooks/usePageMeta";
+import { PRIVACY_DESCRIPTION } from "../seo/meta";
 import styles from "./PrivacyPage.module.css";
 
 // What is measured and what is not (INT-60), written for a visitor. Keep it in
 // step with the README's "Analytics" section and with what the code sends.
 const PrivacyPage = () => {
   const choice = useConsent();
+  usePageMeta("Privacy", PRIVACY_DESCRIPTION);
 
   return (
     <main className={styles.page}>
