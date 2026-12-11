@@ -9,6 +9,8 @@ import Lead from "../components/Lead/Lead";
 import AnswerSkeleton from "../components/AnswerSkeleton/AnswerSkeleton";
 import QuestionNav from "../components/QuestionNav/QuestionNav";
 import useQuestionNeighbours from "../hooks/useQuestionNeighbours";
+import usePageMeta from "../hooks/usePageMeta";
+import { descriptionFrom } from "../seo/meta";
 import styles from "./QuestionDetail.module.css";
 
 // `rawId` is the id as it is in the URL, so a wrong one shows "doesn't exist".
@@ -24,6 +26,11 @@ const QuestionDetail = ({ rawId }: Props) => {
   const isNotFound =
     id === undefined ||
     (question.error instanceof ApiError && question.error.isNotFound);
+  // Until the question is here, the home page's title stays
+  usePageMeta(
+    isNotFound ? "Question not found" : question.data?.title,
+    question.data ? descriptionFrom(question.data.lead) : undefined,
+  );
 
   if (isNotFound)
     return (

@@ -17,9 +17,12 @@ import {
   skeletonHeight,
   splitIntoColumns,
 } from "../components/GridCard/grid-layout";
+import usePageMeta from "../hooks/usePageMeta";
+import { ALL_DESCRIPTION } from "../seo/meta";
 import styles from "./AllQuestionsPage.module.css";
 
 const AllQuestionsPage = () => {
+  usePageMeta("All questions", ALL_DESCRIPTION);
   const { filters, clearFilters } = useQuestionFilters();
   const { search } = useLocation();
   const navigate = useNavigate();

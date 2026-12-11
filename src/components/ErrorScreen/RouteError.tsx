@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import * as Sentry from "@sentry/react";
 import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router";
+import usePageMeta from "../../hooks/usePageMeta";
 import ErrorScreen from "./ErrorScreen";
 
 // Shown by the router when something under a route throws, or when the address
@@ -9,6 +10,7 @@ const RouteError = () => {
   const error = useRouteError();
   const navigate = useNavigate();
   const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  usePageMeta(isNotFound ? "Page not found" : "Something went wrong");
 
   useEffect(() => {
     if (!isNotFound) Sentry.captureException(error);

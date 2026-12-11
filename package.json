@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "smoke": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -30,6 +31,7 @@
     "simple-icons": "^16.40.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@sentry/vite-plugin": "^11.23.0",
@@ -46,7 +48,8 @@
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "wrangler": "^4.172.1"
   },
   "allowScripts": {
     "fsevents@2.3.3": true

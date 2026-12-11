@@ -24,6 +24,9 @@ jobs:
       - name: Format check
         run: npx prettier --check .
 
+      - name: Unit tests
+        run: npm test
+
       - name: Lint
         run: npm run lint
 
