@@ -108,7 +108,10 @@ const HomePage = () => {
               source?: "list" | "grid" | "previous_next";
             } | null
           )?.source ?? "history");
-    trackEvent("question_open", { question_id: selectedId, source });
+    trackEvent("question_open", {
+      question_id: selectedId,
+      opened_from: source,
+    });
   }, [selectedId, location.key, location.state]);
 
   const cardCount = questions.data?.questions.length ?? 0;

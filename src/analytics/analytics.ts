@@ -124,9 +124,14 @@ export type EventName =
 // the unused ones as `undefined`: Tag Manager's data layer remembers the last
 // value of a key, so without this an old search text or question id would be
 // attached to a later, unrelated event.
+//
+// Never call a parameter `source`, `medium`, `campaign`, `term` or `content`:
+// GA4 reads those names as the visit's traffic source and overwrites where the
+// session came from. That happened: sessions were credited to `previous_next`
+// (2026-12-11), so the place a question was opened from is `opened_from`.
 type EventParams = {
   question_id?: number;
-  source?: "list" | "grid" | "previous_next" | "shared_link" | "history";
+  opened_from?: "list" | "grid" | "previous_next" | "shared_link" | "history";
   search_term?: string;
   results_count?: number;
   change?: "tag" | "difficulty" | "match" | "clear";
@@ -140,7 +145,7 @@ type EventParams = {
 
 const PARAM_KEYS: (keyof EventParams)[] = [
   "question_id",
-  "source",
+  "opened_from",
   "search_term",
   "results_count",
   "change",
