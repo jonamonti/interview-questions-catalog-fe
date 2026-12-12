@@ -48,7 +48,6 @@ describe("parseRoute", () => {
       "/favicon.svg",
       "/og-image.png",
       "/.well-known/security.txt",
-      "/theme-init.js",
     ])
       assert.deepEqual(parseRoute(path), { kind: "asset" }, path);
   });

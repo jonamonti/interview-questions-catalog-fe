@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import type { ComponentProps } from "react";
 import styles from "./MarkdownContent.module.css";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -12,7 +13,10 @@ type Props = {
 };
 
 const remarkPlugins = [remarkGfm];
-const rehypePlugins = [rehypeHighlight, rehypeNumberTables];
+const rehypePlugins: ComponentProps<typeof ReactMarkdown>["rehypePlugins"] = [
+  rehypeHighlight,
+  rehypeNumberTables,
+];
 const components = {
   pre: CodeBlock,
   a: ExternalLink,

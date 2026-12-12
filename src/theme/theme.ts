@@ -1,6 +1,6 @@
 export type Theme = "dark" | "light";
 
-// Must stay in sync with public/theme-init.js, a plain script that index.html
+// Must stay in sync with src/theme/theme-init.js, a plain script that the build writes into index.html
 // loads in the head: it sets the theme before React loads, so the page never
 // flashes the wrong one. (It is a file and not inline code so the Content
 // Security Policy can forbid inline scripts.)

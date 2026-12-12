@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import { useLocation, useNavigate } from "react-router";
 import ApiError from "../api/api-error";
 import PanelMessage from "../components/PanelMessage/PanelMessage";
 import useQuestion from "../hooks/useQuestion";
 import { parseQuestionId } from "../hooks/useSelectedQuestionId";
 import QuestionHeader from "../components/QuestionHeader/QuestionHeader";
-import MarkdownContent from "../components/MarkdownContent/MarkdownContent";
-import Lead from "../components/Lead/Lead";
-import AnswerSkeleton from "../components/AnswerSkeleton/AnswerSkeleton";
+import { LazyQuestionBody } from "../components/QuestionBody/lazy";
+import AnswerSkeleton, {
+  AnswerBodySkeleton,
+} from "../components/AnswerSkeleton/AnswerSkeleton";
 import QuestionNav from "../components/QuestionNav/QuestionNav";
 import useQuestionNeighbours from "../hooks/useQuestionNeighbours";
 import usePageMeta from "../hooks/usePageMeta";
@@ -45,10 +47,15 @@ const QuestionDetail = ({ rawId }: Props) => {
     return (
       <article className={styles.article}>
         <QuestionHeader question={question.data} />
-        <Lead markdown={question.data.lead} />
-        {question.data.body && (
-          <MarkdownContent markdown={question.data.body} />
-        )}
+        {/* The title and the topics show at once; the text follows as soon as
+            the Markdown part of the app has arrived (it is fetched early, while
+            the browser is idle, so this is rarely visible) */}
+        <Suspense fallback={<AnswerBodySkeleton />}>
+          <LazyQuestionBody
+            lead={question.data.lead}
+            body={question.data.body}
+          />
+        </Suspense>
         {(previous || next) && <QuestionNav previous={previous} next={next} />}
       </article>
     );

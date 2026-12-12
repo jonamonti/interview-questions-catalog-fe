@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 // Read-only checks of the live site. They never write data, and they never
@@ -133,15 +134,27 @@ test("the site is served with a Content Security Policy", async ({ page }) => {
   expect(response.headers()["content-security-policy"]).toContain(
     "default-src",
   );
-  // The policy has no 'unsafe-inline', so an inline script would not run (and
-  // its violation is ignored above). Cloudflare's own is recognised by its marker.
+  // The policy has no 'unsafe-inline': an inline script runs only if the policy
+  // names it by its hash (the theme script does). Cloudflare's own, which the
+  // policy blocks and is ignored above, is recognised by its marker. Any other
+  // inline script would not run in production, so it fails here.
+  const policy = response.headers()["content-security-policy"] ?? "";
+  const allowedHashes = [...policy.matchAll(/'sha256-([^']+)'/g)].map(
+    (match) => match[1],
+  );
   const html = await response.text();
-  const inlineScripts = [
+  const unexplained = [
     ...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi),
   ]
     .map((match) => match[1])
-    .filter((code) => !code.includes("__CF$cv$params"));
-  expect(inlineScripts).toEqual([]);
+    .filter((code) => !code.includes("__CF$cv$params"))
+    .filter(
+      (code) =>
+        !allowedHashes.includes(
+          createHash("sha256").update(code).digest("base64"),
+        ),
+    );
+  expect(unexplained).toEqual([]);
 });
 
 // INT-63: what search engines and chat apps read. All through the browser's own
