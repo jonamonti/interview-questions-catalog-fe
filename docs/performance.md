@@ -31,10 +31,13 @@ parsers.
 
 - **The answer's text is a separate file** (`src/components/QuestionBody/`). The
   question page shows the title and topics at once and draws the text when that
-  file is there (a skeleton shows meanwhile). The app asks for the file
-  **2.5 seconds after the page has loaded**, when the browser is idle, so the
-  first click rarely waits, and the download never competes with the fonts and
-  the list. Not when the connection is set to save data (`src/App.tsx`).
+  file is there (a skeleton shows meanwhile). The app asks for the file **when
+  the visitor first uses the page** (mouse move, touch, wheel or key), so the
+  first click rarely waits, and **after 10 seconds** for a visitor who does
+  nothing. Not when the connection is set to save data (`src/App.tsx`). It is
+  never part of the first load: a first version prefetched it 2.5 seconds after
+  the page loaded, and Lighthouse counted it as 100 KiB transferred and unused,
+  which is also what a budget would have measured.
 - **Matter.js is not loaded on a phone**: it is its own file, asked for only by
   the empty answer panel, which phones do not show (checked in a browser).
 - **The theme script is written into `index.html`**, no longer a separate
