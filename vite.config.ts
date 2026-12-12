@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
@@ -9,6 +10,16 @@ import { defineConfig, loadEnv } from "vite";
 // when the domain changes again. The old workers.dev address redirects to the
 // domain (the Worker in worker/index.ts, INT-63).
 const DEFAULT_SITE_URL = "https://questions-i-got-asked.dev";
+
+// The theme script (src/theme/theme-init.js) sets the theme before the first
+// paint, so there is no flash of the wrong one. As a separate file it was one
+// more request the browser had to finish before it could draw anything, so it is
+// written into index.html instead. The Content Security Policy still forbids
+// inline scripts: it allows this one script by its hash (the fingerprint of its
+// exact text), and nothing else. scripts/assert-csp-scripts.mjs fails the build
+// if the page has an inline script the policy does not name.
+const themeScript = readFileSync("src/theme/theme-init.js", "utf8").trim();
+const themeScriptHash = `'sha256-${createHash("sha256").update(themeScript).digest("base64")}'`;
 
 // The commit that is being built: Cloudflare's builds set WORKERS_CI_COMMIT_SHA,
 // GitHub Actions sets GITHUB_SHA. Sentry tags every event with it (INT-61).
@@ -92,6 +103,14 @@ export default defineConfig(({ mode }) => {
         },
       },
       {
+        name: "theme-script-in-html",
+        transformIndexHtml: (html: string) =>
+          html.replace(
+            "<!-- %THEME_SCRIPT% -->",
+            `<script>${themeScript}</script>`,
+          ),
+      },
+      {
         name: "site-url-in-html",
         transformIndexHtml: (html: string) =>
           html.replaceAll("%SITE_URL%", siteUrl),
@@ -116,6 +135,7 @@ export default defineConfig(({ mode }) => {
               file,
               readFileSync(file, "utf8")
                 .replaceAll("%API_ORIGIN%", apiOrigin)
+                .replaceAll("%THEME_SCRIPT_HASH%", themeScriptHash)
                 // Error tracking adds one more host, or nothing when it is off
                 .replaceAll(
                   " %SENTRY_ORIGIN%",

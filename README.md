@@ -136,9 +136,13 @@ build time from `VITE_API_URL`, and the build fails without it.
 
 Rules that follow from it:
 
-- **No inline scripts or styles.** The theme script is `public/theme-init.js`
-  (blocking, no `defer`), and CSS comes from CSS Modules. Do not add `style="..."`
-  attributes in markup or `<style>` tags.
+- **No inline scripts or styles, with one exception.** The theme script
+  (`src/theme/theme-init.js`, blocking, no `defer`) is written into `index.html`
+  at build time so the first paint does not wait for one more request, and the
+  policy allows that one script by its hash (`%THEME_SCRIPT_HASH%`, computed in
+  `vite.config.ts`). `scripts/assert-csp-scripts.mjs` fails the build if the page
+  has any other inline script, or if the hash does not match. CSS comes from CSS
+  Modules: do not add `style="..."` attributes in markup or `<style>` tags.
 - **Fonts are self-hosted** (`@fontsource-variable/*`); never link Google Fonts.
 - **Images in answers** may only be same-origin or `data:`. An answer that links
   an image on another site will be blocked: put the file in `public/` instead.
