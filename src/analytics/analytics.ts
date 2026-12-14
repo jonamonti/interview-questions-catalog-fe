@@ -9,8 +9,6 @@
 import {
   removeCampaignFromAddress,
   restoreCampaignInAddress,
-  takeLandingCampaign,
-  withCampaign,
 } from "./campaign";
 
 declare global {
@@ -25,6 +23,9 @@ export const isAnalyticsConfigured = Boolean(GTM_ID) && import.meta.env.PROD;
 
 let isLoaded = false;
 let lastLocation = "";
+// Google's own script counts the page it loads on (see trackPageView), so the
+// first page view after it loads is not sent a second time
+let landingCountedByGoogle = false;
 
 // How long the campaign tags stay in the address after Google's script has
 // loaded: its first page view is sent a fraction of a second later
@@ -74,6 +75,7 @@ export const grantAnalytics = () => {
     return;
   }
   isLoaded = true;
+  landingCountedByGoogle = true;
   window.dataLayer = window.dataLayer ?? [];
   // The default state comes before anything else, as Google asks
   gtag("consent", "default", {
@@ -108,18 +110,27 @@ export const revokeAnalytics = () => {
 // One page view per distinct address. The site is a single-page app, so this is
 // called on every route change; typing in the search box changes the URL but
 // not the cleaned address, so it does not count again.
+//
+// The page that is open when Google's script loads is counted by Google itself:
+// its tag sends a page view as soon as it starts, and that one cannot be turned
+// off from our side (the Tag Manager setting `send_page_view` has no effect on
+// it; tried on 2026-12-14, INT-78). Sending ours as well counted every landing
+// page twice, so the first call after the script loads only remembers the
+// address. Google's page view reads the address as it is at that moment, which
+// is why the campaign tags are put back in it for a few seconds (campaign.ts).
 export const trackPageView = (pathname: string, search: string) => {
   if (!isLoaded) return;
   const location = cleanLocation(pathname, search);
   if (location === lastLocation) return;
   lastLocation = location;
-  // The campaign tags of the landing address go on the first page view that is
-  // really sent, and only on that one (INT-68)
-  const campaign = takeLandingCampaign();
+  if (landingCountedByGoogle) {
+    landingCountedByGoogle = false;
+    return;
+  }
   window.dataLayer?.push({
     event: "spa_page_view",
     page_path: pathname,
-    page_location: `${window.location.origin}${campaign ? withCampaign(location, campaign) : location}`,
+    page_location: `${window.location.origin}${location}`,
     page_title: document.title,
   });
 };
