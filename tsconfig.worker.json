@@ -17,5 +17,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["worker", "src/seo"]
+  "include": ["worker", "src/seo"],
+  // Tests are checked in tsconfig.test.json
+  "exclude": ["**/*.test.ts"]
 }

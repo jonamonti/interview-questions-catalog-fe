@@ -51,30 +51,54 @@ npm run db:seed    # optional: load dummy questions
 
 ## Scripts
 
-| Command              | What it does                          |
-| -------------------- | ------------------------------------- |
-| `npm run dev`        | Start the dev server with hot reload  |
-| `npm run build`      | Type-check and build to `dist/`       |
-| `npm run preview`    | Serve the production build locally    |
-| `npm run typecheck`  | Type-check without emitting files     |
-| `npm run lint`       | Lint with ESLint                      |
-| `npm run format`     | Format with Prettier                  |
-| `npm run smoke`      | Smoke tests against the live site     |
-| `npm test`           | Unit tests (the Worker and the texts) |
-| `npm run a11y`       | Accessibility checks (axe) locally    |
-| `npm run lighthouse` | Lighthouse against the budgets        |
+| Command              | What it does                         |
+| -------------------- | ------------------------------------ |
+| `npm run dev`        | Start the dev server with hot reload |
+| `npm run build`      | Type-check and build to `dist/`      |
+| `npm run preview`    | Serve the production build locally   |
+| `npm run typecheck`  | Type-check without emitting files    |
+| `npm run lint`       | Lint with ESLint                     |
+| `npm run format`     | Format with Prettier                 |
+| `npm run smoke`      | Smoke tests against the live site    |
+| `npm test`           | Tests (Vitest), one run              |
+| `npm run test:watch` | Tests again after every change       |
+| `npm run a11y`       | Accessibility checks (axe) locally   |
+| `npm run lighthouse` | Lighthouse against the budgets       |
 
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on
-every pull request: `npx prettier --check .`, the unit tests, lint, typecheck and
-build. If any
-step fails, the check on the pull request turns red. Run the same four commands
-locally before pushing.
+every pull request: `npm audit`, `npx prettier --check .`, lint, typecheck, build
+and the tests (`npm test`). If any step fails, the check on the pull request
+turns red. Run the same commands locally before pushing.
 
 A second job, `a11y`, runs axe on a local copy of the site on every pull request
 (`docs/accessibility.md`). A second workflow, `smoke.yml`, tests the live site with a browser after every
 deploy and once a day. See `docs/smoke-test.md`.
+
+## Tests
+
+`npm test` runs every test once with [Vitest](https://vitest.dev) (it reuses the
+Vite setup, so imports, JSX and CSS modules work as in the app). `npm run
+test:watch` runs them again after every change. A test file sits next to the code
+it tests and is called `*.test.ts` or `*.test.tsx`.
+
+- **What is used:** jsdom (a browser-like page), React Testing Library (find what a
+  visitor sees, by role or label, never by CSS class), `user-event` (clicks and
+  typing), `jest-dom` (readable checks such as `toBeInTheDocument`) and MSW (Mock
+  Service Worker) for the API.
+- **No test calls the real API.** The API address is `http://api.test` in tests,
+  and `src/test/server.ts` answers it. A test says what the API returns with
+  `server.use(http.get(...))`; a request nothing answers fails the test
+  (`src/test/server.test.tsx` checks that guard).
+- **Rendering:** `renderWithProviders(<Component />, { route })` in
+  `src/test/render.tsx` wraps a component in a fresh query client (no retries, so a
+  failure shows at once) and a router that lives in memory.
+- **Without a browser page:** a test file that needs none (the Worker, the text
+  helpers) starts with `// @vitest-environment node`.
+- Tests are type-checked by `tsconfig.test.json` (part of `npm run typecheck`).
+- The smoke test and the accessibility checks are separate (Playwright):
+  `docs/smoke-test.md`, `docs/accessibility.md`.
 
 ## Editor setup
 
