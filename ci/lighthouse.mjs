@@ -76,7 +76,7 @@ const measure = async (path, form) => {
     chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"],
   });
   try {
-    const { lhr } = await lighthouse(
+    const { lhr, artifacts } = await lighthouse(
       `${SITE}${path}`,
       {
         port: chrome.port,
@@ -91,6 +91,32 @@ const measure = async (path, form) => {
       },
       form === "desktop" ? desktopConfig : undefined,
     );
+    // The trace has the exact rectangle of each shifted element, before and
+    // after, and when it happened: print the big ones when the budget is passed
+    if (lhr.audits["cumulative-layout-shift"].numericValue > 0.1) {
+      const events = artifacts.Trace?.traceEvents ?? [];
+      const start =
+        events.find((event) => event.name === "navigationStart")?.ts ?? 0;
+      const fcp = events.find(
+        (event) => event.name === "firstContentfulPaint",
+      )?.ts;
+      console.log(
+        `    first contentful paint at ${fcp ? Math.round((fcp - start) / 1000) : "?"} ms`,
+      );
+      for (const event of events) {
+        if (event.name !== "LayoutShift" || !event.args?.data?.score) continue;
+        const { score, impacted_nodes: nodes = [] } = event.args.data;
+        if (score < 0.02) continue;
+        const rect = (r) => (r ? `${r[0]},${r[1]} ${r[2]}x${r[3]}` : "?");
+        console.log(
+          `    shift ${score.toFixed(3)} at ${Math.round((event.ts - start) / 1000)} ms:`,
+          nodes
+            .slice(0, 4)
+            .map((node) => `[${rect(node.old_rect)} -> ${rect(node.new_rect)}]`)
+            .join(" "),
+        );
+      }
+    }
     // A page that shifts more than the budget: keep the screenshots Lighthouse took
     // while it loaded, to see what moved (they go in the report folder)
     if (lhr.audits["cumulative-layout-shift"].numericValue > 0.1) {
