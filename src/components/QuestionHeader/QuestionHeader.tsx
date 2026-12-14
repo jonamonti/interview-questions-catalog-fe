@@ -15,7 +15,9 @@ const difficultyLines: Record<Difficulty, string> = {
 const QuestionHeader = (props: Props) => {
   return (
     <header className={styles.header}>
-      <h2 className={styles.title}>{props.question.title}</h2>
+      <h2 className={styles.title} tabIndex={-1}>
+        {props.question.title}
+      </h2>
       <div className={styles.row}>
         {props.question.tags.map((tag) => (
           <span key={tag.slug} className={styles.chip}>
