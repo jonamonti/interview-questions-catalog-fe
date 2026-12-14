@@ -201,7 +201,11 @@ try {
   for (const form of ["mobile", "desktop"]) {
     const base = budgets[form];
     for (const path of PAGES) {
-      const limit = { ...base, ...budgets.overrides?.[path] };
+      const limit = {
+        ...base,
+        ...budgets.overrides?.[path],
+        ...budgets.overrides?.[`${form} ${path}`],
+      };
       const runs = [];
       for (let i = 0; i < RUNS; i += 1)
         runs.push(await measureWithRetry(path, form));

@@ -83,6 +83,16 @@ VITE_API_URL=http://127.0.0.1:8788 VITE_GTM_ID=GTM-XXXXXXX \
 CHROME_PATH="/path/to/chrome" npm run lighthouse   # without it, Playwright's Chromium
 ```
 
+**What the first runs in GitHub taught.** The numbers on GitHub's (Linux) machines
+differed from a Mac's, and one difference was a real bug: the desktop grid page
+showed a layout shift of **0.35**, never seen locally. The topic list scrolls
+sideways; on Windows and Linux its scrollbar takes about 12 px, and it only
+appeared once the real topics overflowed, so everything below moved (on a Mac the
+scrollbar floats and takes no room). The list is now always a scrolling box. It
+would have hit Windows visitors too (the runner prints, for a page over the
+shift budget, the before and after rectangle of each element that moved, and
+saves the screenshots Lighthouse took, in the `lighthouse-results` artifact).
+
 A budget is raised on purpose, in the pull request that needs it, with the reason.
 A run on a shared machine varies by a few points: if a pull request fails by a
 point or two with no change that explains it, run the job again before changing
