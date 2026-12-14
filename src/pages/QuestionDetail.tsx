@@ -51,12 +51,12 @@ const QuestionDetail = ({ rawId }: Props) => {
             the Markdown part of the app has arrived (it is fetched early, while
             the browser is idle, so this is rarely visible) */}
         <Suspense fallback={<AnswerBodySkeleton />}>
-          <LazyQuestionBody
-            lead={question.data.lead}
-            body={question.data.body}
-          />
+          <LazyQuestionBody lead={question.data.lead} body={question.data.body}>
+            {(previous || next) && (
+              <QuestionNav previous={previous} next={next} />
+            )}
+          </LazyQuestionBody>
         </Suspense>
-        {(previous || next) && <QuestionNav previous={previous} next={next} />}
       </article>
     );
   if (question.isError)

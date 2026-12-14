@@ -15,7 +15,8 @@
     "smoke": "playwright test",
     "format": "prettier --write .",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
-    "a11y": "playwright test -c playwright.a11y.config.ts"
+    "a11y": "playwright test -c playwright.a11y.config.ts",
+    "lighthouse": "node ci/lighthouse.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -42,11 +43,13 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
+    "lighthouse": "13.6.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

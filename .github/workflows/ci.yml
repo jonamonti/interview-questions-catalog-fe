@@ -81,3 +81,44 @@ jobs:
             playwright-report
             test-results
           retention-days: 14
+
+  # Lighthouse on the same local copy of the site, against the budgets in
+  # ci/lighthouse-budgets.json: a change that makes the site slower, less
+  # accessible or less stable fails here. The median of 3 runs per page is judged.
+  # See docs/performance.md.
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      # The two optional integrations are on with dummy values, so the JavaScript
+      # is the same as production's; neither sends anything here (analytics waits
+      # for the visitor to accept). The policy names the mock API's address.
+      - name: Build like production
+        run: npm run build
+        env:
+          VITE_API_URL: http://127.0.0.1:8788
+          VITE_GTM_ID: GTM-XXXXXXX
+          VITE_SENTRY_DSN: https://public@o0.ingest.sentry.io/0
+
+      - name: Lighthouse
+        run: npm run lighthouse
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lighthouse-results
+          path: lighthouse-report
+          retention-days: 14

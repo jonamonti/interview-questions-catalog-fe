@@ -124,7 +124,12 @@
   margin: 0;
   padding: 0 0 10px;
   list-style: none;
-  overflow-x: auto;
+  /* Always a scrolling box, so its scrollbar space is there before the topics
+     arrive (the placeholder uses this class too). With "auto" the scrollbar only
+     showed once the real topics overflowed, and on Windows and Linux (where a
+     scrollbar takes room; on a Mac it floats) the list grew by about 12px and
+     everything below moved: a layout shift of 0.35 in Lighthouse on Linux. */
+  overflow-x: scroll;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--hover) transparent;

@@ -1,0 +1,25 @@
+{
+  "comment": "Scores are 0-100 (the median of the runs must reach them). cls is the most layout shift allowed. scriptKiB is the most JavaScript transferred (compressed) while the page loads with no interaction. Set a little under what the live site gave on 2026-12-12 (mobile: performance 93-95, accessibility 96-100, SEO 100, CLS 0.05-0.07, 168 KiB of JavaScript), so they catch a regression and not the normal variation. A question page also loads the answer's text (100 KiB), so it has its own JavaScript budget in overrides. An override can be for a page on both devices (\"/questions/32\") or for one device (\"mobile /questions/32\"). The mobile question page has a lower performance budget because it does the most work (the answer's text) and scored 89-93 on GitHub's runners, where a 88 limit was only a point or two away.",
+  "mobile": {
+    "performance": 88,
+    "accessibility": 95,
+    "seo": 95,
+    "cls": 0.1,
+    "scriptKiB": 190
+  },
+  "desktop": {
+    "performance": 95,
+    "accessibility": 95,
+    "seo": 95,
+    "cls": 0.1,
+    "scriptKiB": 215
+  },
+  "overrides": {
+    "/questions/32": {
+      "scriptKiB": 290
+    },
+    "mobile /questions/32": {
+      "performance": 85
+    }
+  }
+}
