@@ -109,6 +109,13 @@ const measure = async (path, form) => {
         .map((item) => ({
           score: Number((item.score ?? 0).toFixed(3)),
           element: item.node?.selector ?? item.node?.snippet ?? "?",
+          top: Math.round(item.node?.boundingRect?.top ?? -1),
+          height: Math.round(item.node?.boundingRect?.height ?? -1),
+          // Lighthouse's own explanation (a web font that loaded, an image
+          // without a size, content added above), when it has one
+          causes: (item.subItems?.items ?? []).map((sub) =>
+            `${sub.cause ?? ""} ${sub.extra?.snippet ?? sub.extra?.value ?? ""}`.trim(),
+          ),
         })),
     };
   } finally {
@@ -178,7 +185,9 @@ try {
       if (m.cls > limit.cls)
         for (const run of runs)
           for (const shift of run.shifts)
-            console.log(`    layout shift ${shift.score}: ${shift.element}`);
+            console.log(
+              `    layout shift ${shift.score}: ${shift.element} (top ${shift.top}, height ${shift.height}) ${shift.causes.join("; ")}`,
+            );
       check(
         "JavaScript transferred",
         m.scriptKiB <= limit.scriptKiB,
