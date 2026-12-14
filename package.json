@@ -14,7 +14,8 @@
     "typecheck": "tsc -b --noEmit",
     "smoke": "playwright test",
     "format": "prettier --write .",
-    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\" \"worker/**/*.test.ts\"",
+    "a11y": "playwright test -c playwright.a11y.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -31,6 +32,7 @@
     "simple-icons": "^16.40.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@cloudflare/workers-types": "^5.20261209.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",

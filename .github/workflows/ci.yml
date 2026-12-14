@@ -39,3 +39,45 @@ jobs:
           # Only a build check. The build needs an API address to put in the
           # Content Security Policy; the real one is set in Cloudflare.
           VITE_API_URL: https://api.example.com
+
+  # Accessibility (axe) on a local copy of the site, with the API replaced by a
+  # mock that serves a copy of the public catalog (ci/). A separate job, so it
+  # runs beside `check` and does not slow it down. See docs/accessibility.md.
+  a11y:
+    # Pinned: Playwright cannot install its browser dependencies on the newest
+    # Ubuntu yet (the same reason as in smoke.yml)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      # The Content Security Policy is written at build time and must name the
+      # mock API's address
+      - name: Build for the checks
+        run: npm run build
+        env:
+          VITE_API_URL: http://127.0.0.1:8788
+
+      - name: Accessibility checks
+        run: npm run a11y
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+      # A failure keeps the report (with a screenshot and a trace of each failed view)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: a11y-failure
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14

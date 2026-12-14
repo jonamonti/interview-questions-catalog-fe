@@ -16,5 +16,10 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["playwright.config.ts", "smoke"]
+  "include": [
+    "playwright.config.ts",
+    "playwright.a11y.config.ts",
+    "smoke",
+    "a11y"
+  ]
 }

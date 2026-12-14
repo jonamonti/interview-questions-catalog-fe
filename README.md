@@ -61,6 +61,7 @@ npm run db:seed    # optional: load dummy questions
 | `npm run format`    | Format with Prettier                  |
 | `npm run smoke`     | Smoke tests against the live site     |
 | `npm test`          | Unit tests (the Worker and the texts) |
+| `npm run a11y`      | Accessibility checks (axe) locally    |
 
 ## CI
 
@@ -70,7 +71,8 @@ build. If any
 step fails, the check on the pull request turns red. Run the same four commands
 locally before pushing.
 
-A second workflow, `smoke.yml`, tests the live site with a browser after every
+A second job, `a11y`, runs axe on a local copy of the site on every pull request
+(`docs/accessibility.md`). A second workflow, `smoke.yml`, tests the live site with a browser after every
 deploy and once a day. See `docs/smoke-test.md`.
 
 ## Editor setup
