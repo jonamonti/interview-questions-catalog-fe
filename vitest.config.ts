@@ -12,6 +12,9 @@ export default defineConfig({
     // A browser-like page (jsdom) for the components and hooks. A test file that
     // needs none starts with `// @vitest-environment node`.
     environment: "jsdom",
+    // Spies and stubbed globals from one test never reach the next
+    restoreMocks: true,
+    unstubGlobals: true,
     setupFiles: ["src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "worker/**/*.test.ts"],
     // Never the real API: every call goes to this address, and src/test/server.ts
