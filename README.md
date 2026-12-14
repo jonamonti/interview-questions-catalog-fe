@@ -94,6 +94,15 @@ it tests and is called `*.test.ts` or `*.test.tsx`.
 - **Rendering:** `renderWithProviders(<Component />, { route })` in
   `src/test/render.tsx` wraps a component in a fresh query client (no retries, so a
   failure shows at once) and a router that lives in memory.
+- **Whole screens:** `src/test/AppRoutes.tsx` has the app's pages with the same
+  addresses as `router.tsx` and shows the current address (`LocationProbe`), so a
+  test can click a card and check the URL. `serveCatalog(questions)` in
+  `src/test/api.ts` answers the whole read API (list with filters and pages, one
+  question, topics, difficulties) from a list of questions.
+- **What jsdom lacks:** `src/test/browser.ts` adds `matchMedia` (a test says what is
+  true with `setMedia`), `ResizeObserver`, `scrollTo`, a tall scroll area (without
+  layout, the card pile would hide most cards) and no canvas. The cards slide in
+  one by one, so a test waits for the number of cards it expects.
 - **Without a browser page:** a test file that needs none (the Worker, the text
   helpers) starts with `// @vitest-environment node`.
 - Tests are type-checked by `tsconfig.test.json` (part of `npm run typecheck`).
