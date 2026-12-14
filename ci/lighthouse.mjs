@@ -103,6 +103,13 @@ const measure = async (path, form) => {
       lcpMs: lhr.audits["largest-contentful-paint"].numericValue,
       scriptKiB:
         scripts.reduce((sum, item) => sum + item.transferSize, 0) / 1024,
+      // What moved, for the log and the report when the shift is over the budget
+      shifts: (lhr.audits["layout-shifts"].details?.items ?? [])
+        .slice(0, 3)
+        .map((item) => ({
+          score: Number((item.score ?? 0).toFixed(3)),
+          element: item.node?.selector ?? item.node?.snippet ?? "?",
+        })),
     };
   } finally {
     await chrome.kill();
@@ -126,10 +133,9 @@ try {
       const runs = [];
       for (let i = 0; i < RUNS; i += 1) runs.push(await measure(path, form));
       const m = Object.fromEntries(
-        Object.keys(runs[0]).map((key) => [
-          key,
-          median(runs.map((run) => run[key])),
-        ]),
+        Object.keys(runs[0])
+          .filter((key) => key !== "shifts")
+          .map((key) => [key, median(runs.map((run) => run[key]))]),
       );
       report.push({ form, path, median: m, runs });
       console.log(
@@ -168,6 +174,11 @@ try {
         m.cls.toFixed(3),
         `budget is at most ${limit.cls}`,
       );
+      // When the shift is over the budget, say which elements moved, in each run
+      if (m.cls > limit.cls)
+        for (const run of runs)
+          for (const shift of run.shifts)
+            console.log(`    layout shift ${shift.score}: ${shift.element}`);
       check(
         "JavaScript transferred",
         m.scriptKiB <= limit.scriptKiB,
