@@ -59,6 +59,14 @@ with the same link cannot be told apart afterwards.
   visitor may accept counting some seconds after arriving, when the address no
   longer has them. Later page views do not carry them. Nothing is sent to Google
   until the visitor accepts, as for every other measurement.
+- **They come back for a moment when counting starts.** Google's own first page
+  view, which starts the session and so decides where the visit came from, reads
+  the address the page has at that moment. Found 2026-12-14 with a clean test:
+  the session started without the tags and showed `(not set)`, because our
+  tagged page view arrived second. So when the visitor accepts, the tags are put
+  back in the address for 3 seconds while Google loads, then taken off again
+  (`restoreCampaignInAddress`, `removeCampaignFromAddress`). The router does not
+  notice.
 - **The canonical link has no tags.** It is the fixed address `<site>/` in
   `index.html`.
 - An address with no `utm_` tag is not touched at all.

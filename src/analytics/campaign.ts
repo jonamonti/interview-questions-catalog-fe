@@ -19,6 +19,8 @@ const SENT_KEYS = [
 const MAX_VALUE_LENGTH = 100;
 
 let landing: URLSearchParams | null = null;
+// A copy for putting the tags back in the address while Google loads (below)
+let restorable: URLSearchParams | null = null;
 
 const captureLanding = () => {
   const url = new URL(window.location.href);
@@ -36,7 +38,10 @@ const captureLanding = () => {
   }
   // Nothing to take off: leave the address alone
   if (url.href === window.location.href) return;
-  if ([...found].length > 0) landing = found;
+  if ([...found].length > 0) {
+    landing = found;
+    restorable = new URLSearchParams(found);
+  }
   window.history.replaceState(
     window.history.state,
     "",
@@ -60,4 +65,40 @@ export const withCampaign = (location: string, campaign: URLSearchParams) => {
   const url = new URL(location, window.location.origin);
   for (const [key, value] of campaign) url.searchParams.set(key, value);
   return `${url.pathname}${url.search}`;
+};
+
+// The address as it is now, with the campaign tags added (or taken off)
+const replaceAddress = (change: (url: URL) => void) => {
+  const url = new URL(window.location.href);
+  change(url);
+  if (url.href === window.location.href) return;
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${url.pathname}${url.search}${url.hash}`,
+  );
+};
+
+// Google's own first page view, the one that starts the session and so decides
+// where the visit came from, is sent by Google's script and reads the address
+// the page has at that moment. Without the tags there, the session started as
+// "(not set)" and the tagged page view that followed came too late (INT-68). So
+// the tags go back in the address for the seconds Google takes to load, once.
+// The router does not notice: it only reads the address when it navigates.
+export const restoreCampaignInAddress = () => {
+  const campaign = restorable;
+  restorable = null;
+  if (!campaign) return;
+  replaceAddress((url) => {
+    for (const [key, value] of campaign) url.searchParams.set(key, value);
+  });
+};
+
+// Takes every utm_ tag off the address again
+export const removeCampaignFromAddress = () => {
+  replaceAddress((url) => {
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (key.toLowerCase().startsWith("utm_")) url.searchParams.delete(key);
+    }
+  });
 };

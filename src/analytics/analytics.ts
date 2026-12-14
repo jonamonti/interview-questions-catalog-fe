@@ -6,7 +6,12 @@
 // It is off in development and in any build without VITE_GTM_ID, so local work
 // and the CI build send nothing.
 
-import { takeLandingCampaign, withCampaign } from "./campaign";
+import {
+  removeCampaignFromAddress,
+  restoreCampaignInAddress,
+  takeLandingCampaign,
+  withCampaign,
+} from "./campaign";
 
 declare global {
   interface Window {
@@ -20,6 +25,10 @@ export const isAnalyticsConfigured = Boolean(GTM_ID) && import.meta.env.PROD;
 
 let isLoaded = false;
 let lastLocation = "";
+
+// How long the campaign tags stay in the address after Google's script has
+// loaded: its first page view is sent a fraction of a second later
+const CAMPAIGN_IN_ADDRESS_MS = 3000;
 
 // Google's commands go in the data layer as `arguments` objects, not arrays
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -78,6 +87,11 @@ export const grantAnalytics = () => {
   const script = document.createElement("script");
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`;
+  // The tags are in the address while Google starts the session (INT-68)
+  restoreCampaignInAddress();
+  script.onload = () =>
+    setTimeout(removeCampaignFromAddress, CAMPAIGN_IN_ADDRESS_MS);
+  script.onerror = removeCampaignFromAddress;
   document.head.appendChild(script);
 };
 
