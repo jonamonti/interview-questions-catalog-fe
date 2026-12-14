@@ -12,6 +12,7 @@ import InlineError from "../components/InlineError/InlineError";
 import Skeleton from "../components/Skeleton/Skeleton";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
 import PrivacyLink from "../components/PrivacyLink/PrivacyLink";
+import SkipLink from "../components/SkipLink/SkipLink";
 import {
   columnCountFor,
   skeletonHeight,
@@ -69,6 +70,7 @@ const AllQuestionsPage = () => {
 
   return (
     <main className={styles.page}>
+      <SkipLink target="questions">Skip to the questions</SkipLink>
       <header className={styles.bar}>
         <h1 className={styles.title}>All questions</h1>
         <div className={styles.barRight}>
@@ -119,6 +121,8 @@ const AllQuestionsPage = () => {
         <>
           <div
             ref={gridRef}
+            id="questions"
+            tabIndex={-1}
             className={[
               styles.grid,
               questions.isPlaceholderData && styles.loading,

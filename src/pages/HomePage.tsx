@@ -21,6 +21,7 @@ import EmptyCatalog from "../components/EmptyCatalog/EmptyCatalog";
 import FilterPanel from "../components/FilterPanel/FilterPanel";
 import ThemeSwitch from "../components/ThemeSwitch/ThemeSwitch";
 import PrivacyLink from "../components/PrivacyLink/PrivacyLink";
+import SkipLink from "../components/SkipLink/SkipLink";
 import ColdStartPhrases from "../components/ColdStartPhrases/ColdStartPhrases";
 import { PHONE_PHRASES } from "../components/ColdStartPhrases/phrases";
 import useSlowLoad from "../hooks/useSlowLoad";
@@ -135,6 +136,7 @@ const HomePage = () => {
 
   return (
     <main className={styles.shell}>
+      <SkipLink target="questions">Skip to the questions</SkipLink>
       <section
         ref={sidebarRef}
         className={styles.sidebar}
@@ -233,6 +235,8 @@ const HomePage = () => {
               ) : (
                 <>
                   <ul
+                    id="questions"
+                    tabIndex={-1}
                     ref={listRef}
                     className={[
                       styles.list,

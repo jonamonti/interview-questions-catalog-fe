@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import ApiError from "../api/api-error";
 import PanelMessage from "../components/PanelMessage/PanelMessage";
@@ -25,6 +25,22 @@ const QuestionDetail = ({ rawId }: Props) => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const { previous, next } = useQuestionNeighbours(id);
+  // When a keyboard user moves to the next answer with the link at the end of
+  // the current one, that link goes away and the focus falls to the top of the
+  // page. Put it on the new answer's heading instead, so they keep their place.
+  // Only when the focus was lost (a click or a focus elsewhere is left alone),
+  // and not for the first answer on the page.
+  const articleRef = useRef<HTMLElement>(null);
+  const shownId = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!question.data) return;
+    const previous = shownId.current;
+    shownId.current = question.data.id;
+    if (previous === undefined || previous === question.data.id) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    articleRef.current?.querySelector("h2")?.focus({ preventScroll: true });
+  }, [question.data]);
   const isNotFound =
     id === undefined ||
     (question.error instanceof ApiError && question.error.isNotFound);
@@ -45,7 +61,7 @@ const QuestionDetail = ({ rawId }: Props) => {
     );
   if (question.data)
     return (
-      <article className={styles.article}>
+      <article ref={articleRef} className={styles.article}>
         <QuestionHeader question={question.data} />
         {/* The title and the topics show at once; the text follows as soon as
             the Markdown part of the app has arrived (it is fetched early, while
