@@ -91,6 +91,24 @@ const measure = async (path, form) => {
       },
       form === "desktop" ? desktopConfig : undefined,
     );
+    // A page that shifts more than the budget: keep the screenshots Lighthouse took
+    // while it loaded, to see what moved (they go in the report folder)
+    if (lhr.audits["cumulative-layout-shift"].numericValue > 0.1) {
+      mkdirSync("lighthouse-report/frames", { recursive: true });
+      const label = `${form}${path.replaceAll("/", "-")}-${Date.now()}`;
+      (lhr.audits["screenshot-thumbnails"].details?.items ?? []).forEach(
+        (frame, index) => {
+          const data = String(frame.data ?? "").replace(
+            /^data:image\/jpeg;base64,/,
+            "",
+          );
+          writeFileSync(
+            `lighthouse-report/frames/${label}-${String(index).padStart(2, "0")}-${Math.round(frame.timing)}ms.jpg`,
+            Buffer.from(data, "base64"),
+          );
+        },
+      );
+    }
     const scripts = lhr.audits["network-requests"].details.items.filter(
       (item) => item.resourceType === "Script",
     );

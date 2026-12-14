@@ -111,18 +111,6 @@ jobs:
           VITE_GTM_ID: GTM-XXXXXXX
           VITE_SENTRY_DSN: https://public@o0.ingest.sentry.io/0
 
-      # TEMPORARY diagnostic (INT-65): what shifts on the desktop grid, with positions
-      - name: Layout shift diagnostic
-        continue-on-error: true
-        run: |
-          node ci/mock-api.mjs &
-          npx wrangler dev --port 8799 --ip 127.0.0.1 --local --var API_URL:http://127.0.0.1:8788 --var SITE_URL:http://127.0.0.1:8799 > /dev/null 2>&1 &
-          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8799/robots.txt && break; sleep 1; done
-          node ci/_diag.mjs
-          kill %1 %2 || true
-        env:
-          WRANGLER_SEND_METRICS: "false"
-
       - name: Lighthouse
         run: npm run lighthouse
         env:
