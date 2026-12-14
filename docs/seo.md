@@ -78,9 +78,9 @@ means a Cloudflare challenge.
 
 ## Tests
 
-- `npm test`: unit tests of the routes, the robots and sitemap text, and the
-  title and description helpers (`worker/routes.test.ts`, `src/seo/meta.test.ts`).
-  They run in CI.
+- `npm test` (Vitest, see the README): tests of the routes, the robots and
+  sitemap text, and the title and description helpers (`worker/routes.test.ts`,
+  `src/seo/meta.test.ts`). They run in CI.
 - The smoke test (`docs/smoke-test.md`) checks `robots.txt`, the sitemap, a
   question's own title and canonical link in the raw HTML, a real 404, and the
   redirect of the old address, on the live site after every deploy.

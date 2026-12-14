@@ -1,4 +1,5 @@
-import { afterEach, describe, it } from "node:test";
+// @vitest-environment node
+import { afterEach, describe, it, vi } from "vitest";
 import assert from "node:assert/strict";
 
 // A tiny browser: an address that history.replaceState changes
@@ -18,12 +19,11 @@ const setUpBrowser = (href: string) => {
   return location;
 };
 
-let importCount = 0;
-// Each import runs the module again, as a new page load would
-const loadCampaign = () =>
-  import(`./campaign.ts?load=${importCount++}`) as Promise<
-    typeof import("./campaign.ts")
-  >;
+// Each call runs the module again, as a new page load would
+const loadCampaign = async () => {
+  vi.resetModules();
+  return import("./campaign.ts");
+};
 
 describe("campaign tags", () => {
   afterEach(() => {

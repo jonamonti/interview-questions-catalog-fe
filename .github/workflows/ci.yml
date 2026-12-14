@@ -24,9 +24,6 @@ jobs:
       - name: Format check
         run: npx prettier --check .
 
-      - name: Unit tests
-        run: npm test
-
       - name: Lint
         run: npm run lint
 
@@ -39,6 +36,11 @@ jobs:
           # Only a build check. The build needs an API address to put in the
           # Content Security Policy; the real one is set in Cloudflare.
           VITE_API_URL: https://api.example.com
+
+      # Vitest: components, hooks, the API client and the Worker, with the API
+      # answered by a mock (src/test). A failing test fails the workflow.
+      - name: Tests
+        run: npm test
 
   # Accessibility (axe) on a local copy of the site, with the API replaced by a
   # mock that serves a copy of the public catalog (ci/). A separate job, so it
