@@ -91,6 +91,15 @@ const measure = async (path, form) => {
       },
       form === "desktop" ? desktopConfig : undefined,
     );
+    // A run that did not finish (the page did not paint, a timeout) has no
+    // numbers: say why, and let measureWithRetry try again
+    if (
+      lhr.runtimeError ||
+      lhr.audits["cumulative-layout-shift"].numericValue === undefined
+    )
+      throw new Error(
+        `Lighthouse could not measure ${form} ${path}: ${lhr.runtimeError?.code ?? "no layout shift value"} ${lhr.runtimeError?.message ?? ""}`.trim(),
+      );
     // The trace has the exact rectangle of each shifted element, before and
     // after, and when it happened: print the big ones when the budget is passed
     if (lhr.audits["cumulative-layout-shift"].numericValue > 0.1) {
@@ -167,6 +176,18 @@ const measure = async (path, form) => {
   }
 };
 
+// One run in a while does not finish on a busy machine: try again, up to 3 times
+const measureWithRetry = async (path, form) => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await measure(path, form);
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      console.log(`    ${error.message} (attempt ${attempt}, trying again)`);
+    }
+  }
+};
+
 try {
   await waitFor(`${API}/api/health`);
   await waitFor(`${SITE}/robots.txt`);
@@ -182,7 +203,8 @@ try {
     for (const path of PAGES) {
       const limit = { ...base, ...budgets.overrides?.[path] };
       const runs = [];
-      for (let i = 0; i < RUNS; i += 1) runs.push(await measure(path, form));
+      for (let i = 0; i < RUNS; i += 1)
+        runs.push(await measureWithRetry(path, form));
       const m = Object.fromEntries(
         Object.keys(runs[0])
           .filter((key) => key !== "shifts")
