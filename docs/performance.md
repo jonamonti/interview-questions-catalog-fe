@@ -56,8 +56,39 @@ nothing: `rehype-highlight` imports its full default set whatever options it is
 given. A real saving needs a small plugin on `lowlight` instead (about 30 KiB
 gzip, in the file that loads later).
 
+## Lighthouse in CI (INT-65)
+
+The `lighthouse` job in `.github/workflows/ci.yml` runs on every pull request:
+`ci/lighthouse.mjs` measures the home page, the grid and a question page, on a
+mobile and on a desktop setting, **3 times each, and judges the median**. It
+fails the pull request when a number goes past a budget in
+`ci/lighthouse-budgets.json`:
+
+| Budget (mobile)        | Limit                                | Live site 2026-12-12 |
+| ---------------------- | ------------------------------------ | -------------------- |
+| Performance            | at least 88 (desktop: 95)            | 93-95 (99-100)       |
+| Accessibility, SEO     | at least 95                          | 96-100, 100          |
+| Layout shift (CLS)     | at most 0.1                          | 0.05-0.07            |
+| JavaScript transferred | at most 190 KiB (question page: 290) | 168 KiB              |
+
+It runs on the same local copy as the accessibility checks (the built site served
+by the Worker, the API replaced by `ci/mock-api.mjs`; see `docs/accessibility.md`),
+so a result depends on the code and not on the network. The build turns the two
+optional integrations on with dummy values so that the JavaScript is the same as
+production's. Run it yourself:
+
+```bash
+VITE_API_URL=http://127.0.0.1:8788 VITE_GTM_ID=GTM-XXXXXXX \
+  VITE_SENTRY_DSN=https://public@o0.ingest.sentry.io/0 npm run build
+CHROME_PATH="/path/to/chrome" npm run lighthouse   # without it, Playwright's Chromium
+```
+
+A budget is raised on purpose, in the pull request that needs it, with the reason.
+A run on a shared machine varies by a few points: if a pull request fails by a
+point or two with no change that explains it, run the job again before changing
+a budget.
+
 ## Left on INT-65
 
-- Lighthouse in CI with budgets (a pull request that makes the site slower fails).
 - The highlighter's size (above), if it matters.
 - Real visitors' Core Web Vitals (LCP, INP, CLS).

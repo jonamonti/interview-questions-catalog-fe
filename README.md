@@ -51,17 +51,18 @@ npm run db:seed    # optional: load dummy questions
 
 ## Scripts
 
-| Command             | What it does                          |
-| ------------------- | ------------------------------------- |
-| `npm run dev`       | Start the dev server with hot reload  |
-| `npm run build`     | Type-check and build to `dist/`       |
-| `npm run preview`   | Serve the production build locally    |
-| `npm run typecheck` | Type-check without emitting files     |
-| `npm run lint`      | Lint with ESLint                      |
-| `npm run format`    | Format with Prettier                  |
-| `npm run smoke`     | Smoke tests against the live site     |
-| `npm test`          | Unit tests (the Worker and the texts) |
-| `npm run a11y`      | Accessibility checks (axe) locally    |
+| Command              | What it does                          |
+| -------------------- | ------------------------------------- |
+| `npm run dev`        | Start the dev server with hot reload  |
+| `npm run build`      | Type-check and build to `dist/`       |
+| `npm run preview`    | Serve the production build locally    |
+| `npm run typecheck`  | Type-check without emitting files     |
+| `npm run lint`       | Lint with ESLint                      |
+| `npm run format`     | Format with Prettier                  |
+| `npm run smoke`      | Smoke tests against the live site     |
+| `npm test`           | Unit tests (the Worker and the texts) |
+| `npm run a11y`       | Accessibility checks (axe) locally    |
+| `npm run lighthouse` | Lighthouse against the budgets        |
 
 ## CI
 
