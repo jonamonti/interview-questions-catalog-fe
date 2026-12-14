@@ -1,10 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
-import { http } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { API, server } from "../test/server";
-import { fail } from "../test/factories";
-import ApiError from "./api-error";
-import request from "./client";
+import ApiError, { type ApiErrorCode } from "./api-error";
 import queryClient from "./query-client";
 
 const { retry, retryDelay } = queryClient.getDefaultOptions().queries as {
@@ -58,20 +54,24 @@ describe("the real retries, with fake timers", () => {
     vi.useRealTimers();
   });
 
-  const startFailingQuery = (status: number, code: string) => {
+  // A query that fails at once, without a network: the test is only about
+  // the waiting between the attempts, which the fake timers skip. (Nine real
+  // requests to the mock server took longer than the test's time limit on a
+  // slow CI machine.)
+  const startFailingQuery = (status: number, code: ApiErrorCode) => {
     const times: number[] = [];
-    server.use(
-      http.get(`${API}/api/boom`, () => {
-        times.push(Date.now());
-        return fail(status, code);
-      }),
-    );
     // A client with the app's own defaults, so no cache is shared with other tests
     const client = new QueryClient({
       defaultOptions: queryClient.getDefaultOptions(),
     });
     const outcome = client
-      .fetchQuery({ queryKey: ["boom"], queryFn: () => request("/boom") })
+      .fetchQuery({
+        queryKey: ["boom"],
+        queryFn: () => {
+          times.push(Date.now());
+          return Promise.reject(new ApiError("Failed", { status, code }));
+        },
+      })
       .then(
         () => "ok",
         (error: ApiError) => error,
