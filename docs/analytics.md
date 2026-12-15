@@ -36,11 +36,25 @@ visitors who decline.
   bundled module, not an inline snippet, so the CSP needs no `'unsafe-inline'`.
 - **Page views.** The site is a single-page app, so the code pushes a
   `spa_page_view` event to the data layer on every route change, with
-  `page_path`, `page_location` and `page_title` (the container uses the last two). The location **has the `q`
-  parameter removed** (it is what the visitor searched for); topic, difficulty and
-  match filters stay, so a filtered list is its own page view. Typing in the
-  search box changes the URL but not the cleaned address, so it does not count
-  again.
+  `page_path`, `page_location` and `page_title` (the container uses the last two).
+  The location **has the `q` parameter removed** (it is what the visitor
+  searched for); topic, difficulty and match filters stay, so a filtered list is
+  its own page view. Typing in the search box changes the URL but not the
+  cleaned address, so it does not count again.
+- **The landing page is counted by Google, not by us** (INT-78, found
+  2026-12-14). When Google's script loads, its Google tag sends a `page_view` for
+  the page that is open, with the session start. That one cannot be turned off
+  from Tag Manager: `send_page_view = false` in the tag, a boolean instead of
+  text, removing the row and a `gtag('config', ..., {send_page_view: false})`
+  pushed first were all tried, and the stream has no automatic page view
+  (`__ccd_em_page_view`) either. Until then every visit counted its landing page
+  twice, so **page view numbers before this fix (2026-12-14) are about double** (sessions,
+  users and other events are right). The code therefore skips its own page view
+  for the first address after the script loads (`landingCountedByGoogle` in
+  `analytics.ts`). It also puts the campaign tags back in the address for 3
+  seconds so that Google's page view carries them (`docs/utm-links.md`). If
+  Google ever stops sending that page view, the landing page would not be
+  counted: check with step 4 below (the `page_view` row of Realtime should show each address once).
 - **Decline or take it back** (the `/privacy` page): consent is updated to
   denied and the `_ga` and `_ga_*` cookies are removed.
 - **Off in development** and in any build without `VITE_GTM_ID`: nothing is sent

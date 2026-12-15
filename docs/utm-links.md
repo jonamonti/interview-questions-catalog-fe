@@ -55,15 +55,14 @@ with the same link cannot be told apart afterwards.
   and still filters. So a link copied from the address bar does not carry your
   tags, and does not credit someone else's visit to your campaign.
 - **They are not lost.** The five standard tags are kept in memory (lowercased, cut
-  to 100 characters) and put on the **first page view that is really sent**: the
-  visitor may accept counting some seconds after arriving, when the address no
-  longer has them. Later page views do not carry them. Nothing is sent to Google
+  to 100 characters) until the visitor accepts counting, which can be some seconds
+  after arriving, when the address no longer has them. Nothing is sent to Google
   until the visitor accepts, as for every other measurement.
 - **They come back for a moment when counting starts.** Google's own first page
   view, which starts the session and so decides where the visit came from, reads
   the address the page has at that moment. Found 2026-12-14 with a clean test:
-  the session started without the tags and showed `(not set)`, because our
-  tagged page view arrived second. So when the visitor accepts, the tags are put
+  the session started without the tags and showed `(not set)`, because the page
+  view that starts the session is Google's own, not ours. So when the visitor accepts, the tags are put
   back in the address for 3 seconds while Google loads, then taken off again
   (`restoreCampaignInAddress`, `removeCampaignFromAddress`). The router does not
   notice.

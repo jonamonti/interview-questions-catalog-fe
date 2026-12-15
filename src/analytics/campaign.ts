@@ -18,8 +18,7 @@ const SENT_KEYS = [
 ] as const;
 const MAX_VALUE_LENGTH = 100;
 
-let landing: URLSearchParams | null = null;
-// A copy for putting the tags back in the address while Google loads (below)
+// The tags, kept to put them back in the address while Google loads (below)
 let restorable: URLSearchParams | null = null;
 
 const captureLanding = () => {
@@ -38,10 +37,7 @@ const captureLanding = () => {
   }
   // Nothing to take off: leave the address alone
   if (url.href === window.location.href) return;
-  if ([...found].length > 0) {
-    landing = found;
-    restorable = new URLSearchParams(found);
-  }
+  if ([...found].length > 0) restorable = found;
   window.history.replaceState(
     window.history.state,
     "",
@@ -51,23 +47,7 @@ const captureLanding = () => {
 
 captureLanding();
 
-// The tags of the landing address, once. Called when the first page view is
-// actually sent (the visitor may accept counting some seconds after arriving,
-// by which time the address no longer has them).
-export const takeLandingCampaign = () => {
-  const taken = landing;
-  landing = null;
-  return taken;
-};
-
-// The address with the campaign tags added, for the page view that carries them
-export const withCampaign = (location: string, campaign: URLSearchParams) => {
-  const url = new URL(location, window.location.origin);
-  for (const [key, value] of campaign) url.searchParams.set(key, value);
-  return `${url.pathname}${url.search}`;
-};
-
-// The address as it is now, with the campaign tags added (or taken off)
+// Changes the address the page has now, without telling the router
 const replaceAddress = (change: (url: URL) => void) => {
   const url = new URL(window.location.href);
   change(url);
@@ -82,7 +62,7 @@ const replaceAddress = (change: (url: URL) => void) => {
 // Google's own first page view, the one that starts the session and so decides
 // where the visit came from, is sent by Google's script and reads the address
 // the page has at that moment. Without the tags there, the session started as
-// "(not set)" and the tagged page view that followed came too late (INT-68). So
+// "(not set)", and nothing sent afterwards could change that (INT-68). So
 // the tags go back in the address for the seconds Google takes to load, once.
 // The router does not notice: it only reads the address when it navigates.
 export const restoreCampaignInAddress = () => {

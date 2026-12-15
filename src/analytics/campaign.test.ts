@@ -87,19 +87,4 @@ describe("campaign tags", () => {
     // ASSERT
     assert.equal(location.href, "https://example.test/questions/3");
   });
-
-  it("keeps handing the tags to the first sent page view, once", async () => {
-    // ARRANGE
-    setUpBrowser(landing);
-    const campaign = await loadCampaign();
-    campaign.restoreCampaignInAddress();
-
-    // ACT
-    const first = campaign.takeLandingCampaign();
-    const second = campaign.takeLandingCampaign();
-
-    // ASSERT
-    assert.equal(first?.get("utm_source"), "linkedin");
-    assert.equal(second, null);
-  });
 });
