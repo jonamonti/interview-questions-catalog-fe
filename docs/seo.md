@@ -91,9 +91,12 @@ means a Cloudflare challenge.
 
 1. Open [Search Console](https://search.google.com/search-console) and add a
    **Domain** property: `questions-i-got-asked.dev`.
-2. Google shows a **TXT record**. Add it in Cloudflare: DNS, Records, Add record,
+2. Google shows a **TXT record**. Add it in Cloudflare (or let Google's "Start
+   verification" do it: it asks Cloudflare to add the same record, and replaces an
+   identical one you added by hand): DNS, Records, Add record,
    type `TXT`, name `@`, content as shown. Back in Search Console, **Verify**.
-3. **Sitemaps**: add `sitemap.xml`. It should show "Success" and the number of
+3. **Sitemaps**: add the **full address**, `https://questions-i-got-asked.dev/sitemap.xml`
+   (on a Domain property a bare `sitemap.xml` gives "Invalid sitemap address"). It should show "Success" and the number of
    pages found (the questions, plus 3).
 4. **URL inspection**: paste a question address and request indexing. After a few
    days, **Pages** shows which are indexed, and **Performance** shows the Google
