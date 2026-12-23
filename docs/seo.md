@@ -63,7 +63,7 @@ and `curl -I` showed `x-seo-api: 403`. So the Worker adds the header itself
    `ORIGIN_SECRET` on Render. Deploy.
 2. Never put the value in a file or in a chat. A secret survives deploys (the
    `vars` in `wrangler.jsonc` are only the plain ones).
-3. Check: `curl -I https://questions-i-got-asked.dev/questions/32` has no
+3. Check: `curl -I https://questions-i-got-asked.dev/questions/31` has no
    `x-seo-api` header, and the page has the question's own title. If the secret
    is wrong or missing, the header says `403` again.
 
@@ -85,7 +85,7 @@ means a Cloudflare challenge.
   question's own title and canonical link in the raw HTML, a real 404, and the
   redirect of the old address, on the live site after every deploy.
 - Locally: `npm run build`, then `npx wrangler dev`, and open
-  `http://127.0.0.1:8787/questions/32`.
+  `http://127.0.0.1:8787/questions/31`.
 
 ## Google Search Console (done by hand)
 

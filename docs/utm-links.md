@@ -28,7 +28,7 @@ channel is the one you expect.
 ## Ready links
 
 Add the same ending to a link to any page, for example a question:
-`https://questions-i-got-asked.dev/questions/32?utm_source=...`.
+`https://questions-i-got-asked.dev/questions/31?utm_source=...`.
 
 | Where                          | Link                                                                                                                                                                         |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
